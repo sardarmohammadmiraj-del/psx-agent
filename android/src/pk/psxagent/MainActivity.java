@@ -61,7 +61,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        web.evaluateJavascript("(function(){var s=document.getElementById('sheet');if(s&&s.style.display==='block'){s.style.display='none';return 'closed'}return 'none'})()",
+        web.evaluateJavascript("(function(){var s=document.getElementById('sheet');if(s&&s.style.display==='block'){s.style.display='none';return 'closed'}var p=document.getElementById('fp');if(p&&!p.hidden){p.hidden=true;return 'closed'}return 'none'})()",
             new ValueCallback<String>() {
                 public void onReceiveValue(String v) {
                     if (v == null || !v.contains("closed")) finish();
