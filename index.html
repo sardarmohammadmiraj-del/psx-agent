@@ -115,7 +115,9 @@ function dstat(){const m=mkt(),live=demo===false,el=$('#ds'),sd=new Date(SNAP_DA
  t+=` · Market <b>${m.open?'OPEN':'CLOSED'}</b>${m.open?'':' (next session '+m.next+')'}`;let warn=false;
  if(!live){if(m.open){t+='<br>These are NOT live prices. Check PSX before acting.';warn=true}else if(age>3){t+=`<br>The saved prices are ${age} days old.`;warn=true}else if(age>0)t+='<br>Prices may have changed since this close.'}
  else if(!m.open)t+='<br>Prices are from the last trading session.';
- el.className='ds'+(warn?' warn':'');el.innerHTML=t+'<br><small>Hours are approximate and holidays are not checked.</small>'}
+ t+='<br><small>Hours are approximate and holidays are not checked.</small>';const k=warn+t;if(k===DSK)return;DSK=k;
+ el.className='ds'+(warn?' warn':'');el.innerHTML=t}
+let DSK='',SYMK='';
 function plain(r){const B=r.now.B,S=r.now.S,hd=hdec(r.h.hp||[]).label,x=EXP[r.s],
  tr=B[0]?'In an uptrend':S[0]?'In a downtrend':'At its long-term trend line',dip=B[0]&&B[1]?' and has pulled back into the buy zone':'',
  vol=r.vr>=1.5?(r.green?'with strong buying volume':'with heavy selling volume'):'but trading volume is weak',
@@ -127,7 +129,7 @@ function planHtml(r){const w=`<div class="sec"><h2>In plain words</h2><p style="
  return w+`<div class="sec"><h2>Your amount: PKR ${AMT.toLocaleString()}</h2><table>${n?`<tr><td>Shares you can buy</td><td class="r">${n}</td></tr><tr><td>Approximate cost</td><td class="r">PKR ${f(c)}</td></tr><tr><td>Left over</td><td class="r">PKR ${f(AMT-c)}</td></tr>`:`<tr><td>One share costs PKR ${f(r.p)}, more than your amount.</td></tr>`}</table><p class="note" style="padding:8px 12px 0">Brokerage fees and taxes are not included.</p></div>`}
 
 // ---------- Data ----------
-async function J(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error(r.status);return r}finally{clearTimeout(t)}}
+async function J(u,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error(r.status);return r}finally{clearTimeout(t)}}
 async function getLive(){
  const d=new DOMParser().parseFromString(await(await J(CFG.base+'/market-watch')).text(),'text/html');
  const tb=[...d.querySelectorAll('table')].find(t=>[...t.querySelectorAll('th')].some(h=>/symbol/i.test(h.textContent)));
@@ -141,9 +143,16 @@ async function getLive(){
   .filter(z=>/^[A-Z0-9]{2,9}$/.test(z.s)&&z.c>0&&z.v>0);
  if(!out.length)throw new Error('no rows');
  return out.sort((a,b)=>b.c*b.v-a.c*a.v)}
+// Daily price history only changes once a day, so it is kept on the phone for the rest of the PKT day.
+const HK='psxHist1',hday=()=>pkt().toDateString();let HC={},HDAY=hday();
+try{const o=JSON.parse(localStorage.getItem(HK)||'null');if(o&&o.d===HDAY)HC=o.h||{}}catch(e){}
+function saveHC(){try{localStorage.setItem(HK,JSON.stringify({d:HDAY,h:HC}))}catch(e){try{localStorage.removeItem(HK)}catch(_){}}}
+const unpack=a=>a.map(z=>({t:z[0],c:z[1],v:z[2],o:z[3]}));
 async function getHist(s){
- const j=await(await J(`${CFG.base}/timeseries/eod/${s}`)).json();
- return j.data.map(r=>({t:r[0],c:+r[1],v:+r[2],o:r[3]!=null?+r[3]:+r[1]})).sort((a,b)=>a.t-b.t)}
+ if(HC[s])return unpack(HC[s]);
+ const j=await(await J(`${CFG.base}/timeseries/eod/${s}`,15000)).json();
+ const b=j.data.map(r=>({t:r[0],c:+r[1],v:+r[2],o:r[3]!=null?+r[3]:+r[1]})).sort((a,b)=>a.t-b.t).slice(-700);
+ HC[s]=b.map(z=>[z.t,z.c,z.v,z.o]);return b}
 // Demo data (used only when PSX cannot be reached)
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function demoLive(){return['HBL','UBL','OGDC','PPL','MARI','ENGRO','LUCK','FFC','EFERT','MCB','PSO','SYS','HUBC','TRG','MEBL'].map(s=>{
@@ -160,15 +169,18 @@ async function run(force){
   if(again){again=false;busy=false;return run()}
   if(demo){snapNow();busy=false;nextAt=Date.now()+CFG.every;return}
   if(wasDemo===true)hist={};
+  if(hday()!==HDAY){HDAY=hday();HC={};hist={}}
   allSyms=lv.map(x=>x.s);const BG=SYM?0:budget();if(SYM)lv=lv.filter(x=>x.s===SYM);else{if(BG)lv=lv.filter(x=>x.c<=BG);lv=lv.slice(0,Math.max(CFG.universe,TOP))}
-  await pool(lv.map(x=>x.s).filter(s=>!hist[s]),6,async s=>{try{hist[s]=await getHist(s)}catch(e){}});
+  const need=lv.map(x=>x.s).filter(s=>!hist[s]);
+  await pool(need,6,async s=>{for(let k=0;k<2&&!hist[s];k++){try{hist[s]=await getHist(s)}catch(e){}}});
+  if(need.length)saveHC();
   if(again){again=false;busy=false;return run()}
   rows=lv.map(x=>analyze(x,hist[x.s])).filter(r=>r&&(!BG||r.p<=BG)&&(SYM||!DEC||r.dec===DEC)).sort((a,b)=>b.score-a.score).slice(0,TOP);
   render()}catch(e){$('#st').textContent='Error: '+e.message}
  busy=false;nextAt=Date.now()+CFG.every}
 function render(){
  dstat();
- $('#syms').innerHTML=allSyms.slice().sort().map(s=>`<option value="${s}">`).join('');
+ const sk=allSyms.join();if(sk!==SYMK){SYMK=sk;$('#syms').innerHTML=allSyms.slice().sort().map(s=>`<option value="${s}">`).join('')}
  const bn=$('#banner');bn.style.display=demo!==false?'block':'none';
  bn.textContent='Showing a saved snapshot (Fri 27 Nov 2026 close, FinHisaab, the most-traded stocks, priced both below and above PKR 100) because PSX could not be reached from this browser. Volume is vs the 1-month average and history analysis needs live data. Reason: '+(LERR||'still connecting')+'. Tap Proxy and enter your proxy address (see psx-proxy-worker.js), or host this file over HTTPS.';
  const B=budget();$('#list').innerHTML=!rows.length?(SYM?`<p class="note" style="padding-top:16px">${demo!==false?`No data for ${SYM} in the saved snapshot. The app is not connected to PSX (see the note at the top), so only saved stocks can be searched.`:`No data for ${SYM} on PSX, or too little price history.`}</p>`:'<p class="note" style="padding-top:16px">No stocks match your price and decision filters. Try a higher price or choose All decisions.</p>'):rows.map((r,i)=>{const d=hdec(r.h.hp||[]),hp=r.h.hp||[];return`<div class="row"><span class="cell sym" onclick="show(${i})">${r.s}<span class="px">${f(r.p)}${AMT?(r.p<=AMT?` · ${Math.floor(AMT/r.p)} shares`:' · too costly'):(B&&r.p>B?' · above limit':'')}</span></span>
@@ -238,13 +250,14 @@ $('#sy').addEventListener('change',e=>{if(clean(e.target.value)!==SYM)setSym(e.t
 $('#sy').addEventListener('input',e=>{if(!e.target.value&&SYM)setSym('')});
 $('#sc').onclick=()=>{$('#sy').blur();setSym('')};
 $('#dc').addEventListener('change',e=>{DEC=e.target.value;go()});
-$('#tn').addEventListener('input',e=>{const v=parseInt(e.target.value,10);if(v>=1){TOP=Math.min(v,100);go()}});
+const deb=(fn,ms)=>{let t;return e=>{clearTimeout(t);t=setTimeout(()=>fn(e),ms)}};
+$('#tn').addEventListener('input',deb(e=>{const v=parseInt(e.target.value,10);if(v>=1&&Math.min(v,100)!==TOP){TOP=Math.min(v,100);go()}},400));
 $('#tn').addEventListener('change',e=>{const v=parseInt(e.target.value,10);TOP=v>=1?Math.min(v,100):10;e.target.value=TOP;go()});
-$('#am').addEventListener('input',e=>{const v=parseFloat(e.target.value);AMT=v>0?v:0;render()});
+$('#am').addEventListener('input',deb(e=>{const v=parseFloat(e.target.value);AMT=v>0?v:0;render()},250));
 $('#rf').onclick=run;
 $('#cfg').onclick=()=>{const v=prompt('PSX base URL or your proxy (must mirror dps.psx.com.pk paths). Leave empty to reset.',CFG.base);
  if(v===null)return;try{v?localStorage.setItem('psxBase',v.replace(/\/$/,'')):localStorage.removeItem('psxBase')}catch(e){alert('Could not save the proxy on this browser.')}location.reload()};
-setInterval(()=>{dstat();if(busy||!nextAt)return;const s=Math.max(0,Math.round((nextAt-Date.now())/1000));
+setInterval(()=>{if(document.hidden)return;dstat();if(busy||!nextAt)return;const s=Math.max(0,Math.round((nextAt-Date.now())/1000));
  $('#st').textContent=`${demo!==false?'SNAPSHOT 27 Nov':'LIVE'} · updated ${new Date(nextAt-CFG.every).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · next in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
  if(s===0)run(true)},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&nextAt&&Date.now()>nextAt)run(true)});
