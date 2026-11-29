@@ -1,0 +1,23 @@
+name: Publish APK release
+on:
+  push:
+    paths: ['apk/psx-agent.apk', '.github/workflows/release-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read version
+        id: v
+        run: echo "name=$(grep -o 'versionName="[^"]*"' android/AndroidManifest.xml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.name }}
+          name: PSX 3-Factor Agent v${{ steps.v.outputs.name }}
+          target_commitish: ${{ github.sha }}
+          body: Download psx-agent.apk below and open it on your Android phone. Uninstall any older version signed with a different key first.
+          files: apk/psx-agent.apk
+          make_latest: true
