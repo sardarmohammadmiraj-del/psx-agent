@@ -1,4 +1,4 @@
-# PSX 3-Factor Agent
+# PSX Agent
 
 Screens Pakistan Stock Exchange stocks with the 3-Factor Buy / Sell rules, adds a history-based proposal and broker ratings, and refreshes every 10 minutes. A screening aid, not investment advice.
 
