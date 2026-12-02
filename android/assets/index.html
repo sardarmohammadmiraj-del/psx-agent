@@ -47,6 +47,7 @@ td.r{text-align:right;white-space:nowrap}
 .fp{border-bottom:1px solid var(--line);background:#0d2040}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 0}.fchip{background:var(--panel);color:var(--ink);border:1px solid var(--gold);border-radius:16px;font-weight:600;font-size:12.5px;padding:0 12px;min-height:34px}
 .tabs{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}.tabs button{flex:1;background:var(--panel);color:var(--mute);border:1px solid var(--line);min-height:40px}.tabs button.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.none{margin:12px 14px 4px;padding:12px;border:1px solid var(--gold);border-radius:10px;color:var(--ink);font-size:14px;line-height:1.45}.none small{color:var(--mute)}
 .sh{padding:12px 14px 4px;color:var(--gold);font-size:12.5px;font-weight:700;letter-spacing:.3px}
 .card{padding:10px 14px 12px;border-bottom:1px solid var(--line)}
 .c1{display:flex;align-items:center;gap:4px}
@@ -74,7 +75,7 @@ td.r{text-align:right;white-space:nowrap}
 <div class="bud" id="srcrow"><label>Data source (web only)</label><button class="g" id="cfg">Set proxy</button></div>
 <div class="bud" style="justify-content:flex-end;border-bottom:0"><button id="fd">Done</button></div></div>
 <div id="chips" class="chips" hidden></div>
-<div class="tabs" role="tablist"><button class="on" data-t="top" role="tab">Top picks</button><button data-t="near" role="tab">Near BUY</button></div>
+<div class="tabs" role="tablist"><button class="on" data-t="all" role="tab">All agree</button><button data-t="top" role="tab">Top picks</button><button data-t="near" role="tab">Near BUY</button></div>
 <div id="list"></div>
 <p class="note">Ranked by how many rules pass, volume and past results of the same rules. Tap ☆ to pin a stock to the top. Tap a stock or its Rules badge for the 3-factor results, History for the history-based proposal, Experts for the broker rating and its date, and News for announcements and news that can affect the price. Screening aid only, not investment advice.</p>
 <div id="sheet"></div>
@@ -88,7 +89,7 @@ const $=s=>document.querySelector(s),f=(x,d=2)=>x==null||isNaN(x)?'–':(+x).toF
 let BUD=0;try{BUD=parseFloat(localStorage.getItem("psxBudget"))||0}catch(e){}
 const budget=()=>BUD>0?BUD:0,saveBud=v=>{BUD=v>0?v:0;try{v>0?localStorage.setItem("psxBudget",v):localStorage.removeItem("psxBudget")}catch(e){}};
 const IN_APP=location.host==='app.psx.local';
-let AR=[],TAB='top',WL=new Set();try{WL=new Set(JSON.parse(localStorage.getItem('psxWatch')||'[]'))}catch(e){}
+let AR=[],TAB='all',CLOSE=false,WL=new Set();try{WL=new Set(JSON.parse(localStorage.getItem('psxWatch')||'[]'))}catch(e){}
 let hist={},rows=[],demo=null,nextAt=0,busy=false,SYM='',allSyms=[],LERR='',again=false,LV=null,DEC='',TOP=10,AMT=0,FETCHED=null;
 
 // ---------- Indicators ----------
@@ -130,8 +131,12 @@ function snapRow(x){const[s,p,d,r,vr,o]=x;if(d==null||r==null)return null;const 
 function snapNow(){allSyms=SNAP.filter(x=>x[2]!=null&&x[3]!=null).map(x=>x[0]);AR=SNAP.map(snapRow).filter(Boolean);build()}
 const bnum=r=>r.now.B.filter(Boolean).length;
 // Builds the shown list from all analysed stocks: watchlist pinned on top, then the ranked list; or the Near BUY list (2 of 3 Buy checks).
-function build(){const G=budget(),by=(a,b)=>b.score-a.score;
+// The three columns a stock must pass to appear under "All agree": Rules BUY, History BUY ON DIP, Experts BUY.
+const agree=r=>[r.dec==='BUY',hdec(r.h.hp||[]).label==='BUY ON DIP',!!(EXP[r.s]&&EXP[r.s].r==='BUY')],acount=r=>agree(r).filter(Boolean).length;
+function build(){const G=budget(),by=(a,b)=>b.score-a.score,inG=r=>!G||r.p<=G;CLOSE=false;
  if(SYM)rows=AR.filter(r=>r.s===SYM);
+ else if(TAB==='all'){rows=AR.filter(r=>inG(r)&&acount(r)===3).sort(by);
+  if(!rows.length){CLOSE=true;rows=AR.filter(r=>inG(r)&&acount(r)>0).sort((a,b)=>acount(b)-acount(a)||b.score-a.score).slice(0,TOP)}}
  else if(TAB==='near')rows=AR.filter(r=>bnum(r)===2&&(!G||r.p<=G)).sort(by).slice(0,TOP);
  else rows=AR.filter(r=>WL.has(r.s)).sort(by).concat(AR.filter(r=>!WL.has(r.s)&&(!G||r.p<=G)&&(!DEC||r.dec===DEC)).sort(by).slice(0,TOP));
  render()}
@@ -277,9 +282,14 @@ function render(){
  dstat();
  const sk=allSyms.join();if(sk!==SYMK){SYMK=sk;$('#syms').innerHTML=allSyms.slice().sort().map(s=>`<option value="${s}">`).join('')}
  chips();const G=budget(),nn=AR.filter(r=>bnum(r)===2&&(!G||r.p<=G)).length;$('.tabs [data-t=near]').textContent=`Near BUY (${nn})`;
+ const n3=AR.filter(r=>(!G||r.p<=G)&&acount(r)===3).length;$('.tabs [data-t=all]').textContent=`All agree (${n3})`;
  const msg=t=>`<p class="note" style="padding-top:16px">${t}</p>`;let h='';
- if(!rows.length)h=msg(SYM?(demo!==false?`No data for ${SYM} in the saved copy. The app is not connected to PSX (tap the status line at the top for details), so only saved stocks can be searched.`:(MODE==='quote'&&QV&&QV[SYM]?`${SYM} is PKR ${f(QV[SYM].p)} on PSX (as of ${QV[SYM].at}). It is not one of the 81 stocks the app tracks, so it has no 200-EMA and RSI starting values for the 3-factor check yet.`:`No data for ${SYM} on PSX, or too little price history.`)):TAB==='near'?'No stock has exactly 2 of the 3 Buy checks within your price limit.':'No stocks match your price and decision filters. Remove a filter above, or raise the price limit.');
+ if(!rows.length&&(SYM||TAB!=='all'))h=msg(SYM?(demo!==false?`No data for ${SYM} in the saved copy. The app is not connected to PSX (tap the status line at the top for details), so only saved stocks can be searched.`:(MODE==='quote'&&QV&&QV[SYM]?`${SYM} is PKR ${f(QV[SYM].p)} on PSX (as of ${QV[SYM].at}). It is not one of the 81 stocks the app tracks, so it has no 200-EMA and RSI starting values for the 3-factor check yet.`:`No data for ${SYM} on PSX, or too little price history.`)):TAB==='near'?'No stock has exactly 2 of the 3 Buy checks within your price limit.':'No stocks match your price and decision filters. Remove a filter above, or raise the price limit.');
  else if(SYM)h=rows.map(card).join('');
+ else if(TAB==='all'&&!CLOSE)h=`<div class="sh">✓ ALL THREE AGREE: RULES BUY · HISTORY BUY ON DIP · EXPERTS BUY</div>`+rows.map(card).join('');
+ else if(TAB==='all'){const inG=r=>!G||r.p<=G,c=k=>AR.filter(r=>inG(r)&&agree(r)[k]).length;
+  h=`<div class="none"><b>No stock passes all three today.</b><br>Rules BUY: ${c(0)} stock${c(0)===1?'':'s'} · History BUY ON DIP: ${c(1)} · Experts BUY: ${c(2)}.<br><small>The list fills in by itself on any refresh when a stock passes all three.</small></div>`+
+   rows.map((r,i)=>(i===0||acount(rows[i-1])!==acount(r)?`<div class="sh">CLOSEST: ${acount(r)} OF 3 AGREE</div>`:'')+card(r,i)).join('')}
  else if(TAB==='near')h=`<div class="sh">2 OF 3 BUY CHECKS PASS · ✗ SHOWS WHAT IS MISSING</div>`+rows.map(card).join('');
  else{const nw=rows.filter(r=>WL.has(r.s)).length,rest=rows.length-nw;
   if(nw)h+=`<div class="sh">★ YOUR WATCHLIST</div>`+rows.slice(0,nw).map(card).join('');
@@ -298,7 +308,7 @@ function card(r,i){const d=hdec(r.h.hp||[]),x=EXP[r.s],on=WL.has(r.s),
  return`<div class="card"><div class="c1"><button class="star${on?' on':''}" onclick="star(${i})" aria-label="${on?'Remove '+r.s+' from':'Add '+r.s+' to'} watchlist">${on?'★':'☆'}</button>
  <button class="nm" onclick="show(${i})"><b>${r.s}</b> <span class="px">PKR ${f(r.p)}${amt}</span></button>${ch}</div>
  <div class="c2"><button class="b k-${r.dec}" onclick="show(${i})"><small>Rules</small>${r.dec}</button><button class="b k-${d.cls}" onclick="showH(${i})"><small>History</small>${d.label}</button><button class="b k-${x?x.r:'NONE'}" onclick="showE(${i})"><small>Experts</small>${x?x.r:'–'}</button><button class="b k-NEWS${newAnn(r)?' hot':''}" onclick="showN(${i})"><small>News</small>${newAnn(r)?newAnn(r)+' new':'View'}</button></div>
- <div class="hint">${hint(r)}</div></div>`}
+ <div class="hint">${TAB==='all'&&!SYM?(()=>{const a=agree(r);return`Agree: Rules <b>${a[0]?'✓':'✗'}</b> · History <b>${a[1]?'✓':'✗'}</b> · Experts <b>${a[2]?'✓':'✗'}</b>`})():hint(r)}</div></div>`}
 function chips(){const c=[],B=budget();if(B)c.push(['bd',`Price ≤ PKR ${B.toLocaleString()}`]);if(AMT)c.push(['am',`Amount PKR ${AMT.toLocaleString()}`]);if(DEC)c.push(['dc',`${DEC} only`]);if(TOP!==10)c.push(['tn',`Show ${TOP}`]);
  $('#chips').innerHTML=c.map(([k,t])=>`<button class="fchip" data-k="${k}" aria-label="Remove filter ${t}">${t}  ✕</button>`).join('');$('#chips').hidden=!c.length;$('#fb').textContent=c.length?`Filters (${c.length})`:'Filters'}
 const pc=v=>v==null?'–':(v>0?'+':'')+f(v,0)+'%';
