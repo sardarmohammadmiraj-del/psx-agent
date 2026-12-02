@@ -55,6 +55,7 @@ td.r{text-align:right;white-space:nowrap}
 .chg{font-weight:700;font-size:14px;text-align:right;white-space:nowrap}.chg.up{color:var(--buy)}.chg.dn{color:var(--sell)}.chg small{display:block;font-weight:400;font-size:10.5px;color:var(--mute)}
 .c2{display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr;gap:5px;margin-top:6px}.k-NEWS{background:#1d3a66;color:var(--ink);border:1px solid var(--gold)}.k-NEWS.hot{background:var(--gold);color:var(--navy)}
 .ov .ovv{margin:12px 12px 4px;padding:10px;border-radius:10px;text-align:center;font:800 26px/1.1 'Segoe UI',Roboto,sans-serif;letter-spacing:1px}.ov .ovv small{display:block;font-size:11px;font-weight:600;letter-spacing:0;opacity:.8}.ovt{margin:6px 12px 10px;font-size:14px;line-height:1.4}.sum{margin:0;padding:10px 14px 10px 30px;font-size:13.5px;line-height:1.45}.sum li{margin-bottom:8px}.fold{border-top:1px solid var(--line)}.fold:first-of-type{border-top:0}.fold summary{padding:11px 12px;cursor:pointer;font-weight:700;font-size:13.5px;color:var(--gold)}
+.ind{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:5px;font-weight:800;font-size:12.5px}.ind.up{background:var(--buy);color:#05230f}.ind.dn{background:var(--sell);color:#fff}.ind.un{background:#2c4470;color:var(--ink)}.indr{display:block;color:var(--mute);font-size:12px;margin-top:3px;line-height:1.35}
 .ni{display:block;padding:10px 12px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.ni:first-of-type{border-top:0}.ni:active{background:var(--line)}.nt{display:block;font-size:14px;line-height:1.35}.nm2{display:block;color:var(--mute);font-size:12px;margin-top:3px}.tgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.tg{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--line);color:var(--gold)}.tg.rk{background:#5a1f1a;color:#ffb3aa}.nl{margin:0;padding:10px 12px;color:var(--mute);font-size:13px}
 .b{min-height:46px;padding:4px 3px;border-radius:8px;font-size:12.5px;font-weight:800;line-height:1.15;text-align:center}.b small{display:block;font-size:10px;font-weight:600;opacity:.8;letter-spacing:.3px;text-transform:uppercase}
 .k-BUY{background:var(--buy);color:#05230f}.k-SELL,.k-AVOID{background:var(--sell);color:#fff}.k-WAIT,.k-NEUTRAL,.k-NONE{background:#2c4470;color:var(--ink)}.k-WATCH,.k-HOLD{background:var(--gold);color:var(--navy)}
@@ -375,8 +376,10 @@ function overall(r,D){const B=r.now.B,S=r.now.S,bn=B.filter(Boolean).length,sn=S
  const hd=hdec(r.h.hp||[]),hp={'BUY ON DIP':1,WATCH:.5,NEUTRAL:0,AVOID:-1}[hd.label];rows.push(['Price history',hp,`${hd.label}: 6 months ${pc((r.h.hp||[])[2])}, 1 year ${pc((r.h.hp||[])[3])}`]);
  const x=EXP[r.s];if(x){const old=brokerAge(x.d)>6,w=old?.5:1,v=(x.r==='BUY'?1:x.r==='SELL'?-1:0)*w;rows.push(['Broker rating',v,`${x.r} (${x.d})${old?', over 6 months old so half weight':''}`])}
  else rows.push(['Broker rating',0,'No broker rating found']);
- const items=[...(D.ann||[]),...(D.co||[])].filter(z=>within(z,30)),risky=items.filter(z=>RISK.test(z.t));
- rows.push(['Company news, 30 days',risky.length?-1:0,risky.length?`Possible risk: “${esc(risky[0].t.slice(0,90))}”`:items.length?`${items.length} item${items.length>1?'s':''}, no risk words found`:(D.co==null?'Loading…':'Nothing new')]);
+ const sk=(CO[r.s]||[r.s,'MISC'])[1],items=[...(D.ann||[]),...(D.co||[])].filter(z=>within(z,30)),risky=items.filter(z=>RISK.test(z.t)),ct=tone(items,30,sk);
+ rows.push(['Company news tone, 30 days',ct?(ct.ind==='Up'?1:ct.ind==='Down'?-1:0):0,risky.length?`Possible risk: “${esc(risky[0].t.slice(0,90))}”`:ct?`${ct.ind}: ${ct.P} positive, ${ct.N} negative of ${items.length} items`:(D.co==null?'Loading…':'Nothing new')]);
+ const st=tone([...(D.sec||[]),...(D.mk||[])],10,sk);
+ rows.push(['Sector & market news tone',st?(st.ind==='Up'?.5:st.ind==='Down'?-.5:0):0,st?`${st.ind}: ${st.P} positive, ${st.N} negative headlines`:(D.sec==null?'Loading…':'No news')]);
  const total=Math.round(rows.reduce((a,x)=>a+x[1],0)*10)/10;
  let v,why;
  if(r.dec==='SELL'||total<=-3){v='SELL';why=r.dec==='SELL'?'All three weakness checks agree. If you own it, consider reducing or exiting; do not buy now.':'Most checks point down. If you own it, consider reducing; do not buy now.'}
@@ -385,13 +388,50 @@ function overall(r,D){const B=r.now.B,S=r.now.S,bn=B.filter(Boolean).length,sn=S
  else{v='WAIT';why=`No entry signal yet${up?'':' and the price is below its long-term trend'}. Wait for the Buy checks to line up.`}
  if(risky.length)why+=' Recent news has risk words: read it first.';
  return{v,why,rows,total}}
-function summary(r,D,co,sec){const L=[],x=EXP[r.s],hd=hdec(r.h.hp||[]);
- L.push(`<b>Price:</b> PKR ${f(r.p)}${r.chg!=null?` (${r.chg>0?'+':''}${f(r.chg,1)}% ${r.chgOpen?'vs open':'today'})`:''}. Rules say <b>${r.dec}</b>, history says <b>${hd.label}</b>${x?`, brokers said <b>${x.r}</b> (${x.d})`:''}.`);
- if(D.ann==null)L.push('<b>PSX announcements:</b> loading…');else if(!D.ann.length)L.push('<b>PSX announcements:</b> none found.');else{
-  const res=D.ann.find(z=>/result/i.test(z.c+' '+z.t)),mt=D.ann.find(z=>/meeting|AGM|EOGM/i.test(z.c+' '+z.t)),pay=D.ann.find(z=>TAGS[1][1].test(z.t)),n30=D.ann.filter(z=>within(z,30)).length;
-  L.push(`<b>PSX announcements:</b> ${n30} in the last 30 days.${res?` Latest results: “${esc(res.t)}” (${ago(res.d)}).`:''}${mt&&mt!==res?` Latest meeting notice: “${esc(mt.t.slice(0,90))}” (${ago(mt.d)}).`:''}${pay?` Payout news: “${esc(pay.t.slice(0,90))}” (${ago(pay.d)}).`:''}`)}
- const one=(label,arr,err,days)=>{if(arr==null)return`<b>${label}:</b> loading…`;if(!arr.length)return`<b>${label}:</b> ${err?'could not load.':`nothing in the last ${days} days.`}`;
-  const t=topics(arr);return`<b>${label}:</b> ${arr.length} item${arr.length>1?'s':''} in ${days} days${t?`, mostly about ${t}`:''}. Latest: “${esc(arr[0].t)}” (${esc(arr[0].s)}, ${ago(arr[0].d)}).`};
+// ---------- Headline analysis: Up / Down / Unchanged ----------
+// Reads each headline for words that usually move prices, adds sector rules (oil prices, interest rates, sales and exports,
+// circular debt), weights newer items more, and nets it all out. It reads headlines only, not the full articles.
+const POSW=/\b(rises?|rising|rose|risen|surges?d?|soar(s|ed|ing)?|jump(s|ed)?|gains?(ed)?|climb(s|ed)?|rall(y|ies|ied)|rebound(s|ed)?|recover(s|ed|y)?|record|higher|highest|growth|grows?|grew|up|increase[sd]?|boost(s|ed)?|strong(er)?|improve[sd]?|beats?|upgrade[sd]?|approv(e|es|ed|al)|profits?|profitable|dividends?|bonus|payout|expan(d|ds|ded|sion)|bullish|inflows?|wins?|won|award(ed)?|stabili[sz](e|es|ed)|optimis(m|tic)|surplus|tranche|relief|eas(e|es|ed|ing))\b/gi;
+const NEGW=/\b(falls?|falling|fell|drop(s|ped)?|declines?d?|declining|plunge[sd]?|slump(s|ed)?|tumble[sd]?|slides?|slid|slip(s|ped)?|sinks?|sank|loss|losses|losing|weak(er|ens|ened|ness)?|slow(s|ed|down)?|downgrade[sd]?|deficit|default(s|ed)?|probe|fined|penalt(y|ies)|strikes?|suspend(s|ed)?|suspension|bearish|sell-?off|outflows?|crisis|shortage|shutdown|halt(s|ed)?|protests?|war|tensions?|uncertain(ty)?|fraud|lawsuit|delist(ed|ing)?|revoked?|shrink(s)?|shrank|pressure|concerns?|volatile|volatility|lower|lowest|cuts?)\b/gi;
+function hScore(t,sk){let sc=0,why='';const T=' '+t+' ';
+ const rateCut=/(cut|cuts|lower|lowers|reduc\w*|slash\w*)\s+(the\s+)?(key\s+|policy\s+|interest\s+)*rates?|rates?\s+(cut|lowered|reduced)/i.test(T),rateHike=/(hike\w*|rais\w*|increas\w*)\s+(the\s+)?(key\s+|policy\s+|interest\s+)*rates?|rates?\s+(hike|raised|increased)/i.test(T);
+ if(rateCut||rateHike){const d=rateCut?1:-1,v=sk==='BANK'?-d:d;return{sc:v,why:`interest rate ${rateCut?'cut':'rise'}: ${v>0?'good':'bad'} for ${sk==='BANK'?'bank margins':'company borrowing costs and demand'}`}}
+ const oil=/\b(oil|crude|brent|wti)\b/i.test(T);
+ if(oil&&(sk==='EP'||sk==='REF'||sk==='OMC')){const u=/\b(rise|rises|rose|surge\w*|jump\w*|gain\w*|climb\w*|higher|up|soar\w*|rall\w*)\b/i.test(T),dn=/\b(fall|falls|fell|drop\w*|declin\w*|slump\w*|plunge\w*|lower|down|slid\w*|tumbl\w*)\b/i.test(T);
+  if(u!==dn){const v=(u?1:-1)*(sk==='EP'?1:sk==='REF'?.5:.5);return{sc:v,why:`oil price ${u?'up':'down'}: ${v>0?'good':'bad'} for ${sk==='EP'?'oil & gas producers':'inventory values'}`}}}
+ if(/loss(es)?\s+(narrow\w*|shrink\w*|declin\w*|fall\w*|reduc\w*|lower)|(narrow\w*|lower|reduc\w*)\s+(net\s+)?loss/i.test(T)){sc+=1;why='smaller loss'}
+ if(/circular debt/i.test(T)&&/(clear|settle|pay|reduc|resolv|retir)\w*/i.test(T)){sc+=1;why='circular debt being cleared'}
+ const p=(T.match(POSW)||[]).length,n=(T.match(NEGW)||[]).length-(why==='smaller loss'?1:0);sc+=Math.sign(p-n);
+ if(RISK.test(t)){sc=Math.min(sc,-1);if(!why)why='risk words (probe, court, default, strike…)'}
+ return{sc:Math.max(-1,Math.min(1,sc)),why:why||(p>n?'positive wording':n>p?'negative wording':'')}}
+function tone(arr,days,sk){if(!arr||!arr.length)return null;let W=0,S=0,P=0,N=0;const sc=[];
+ arr.forEach(z=>{const h=hScore(z.t,sk),age=z.d?(Date.now()-z.d)/DAY:days,w=Math.exp(-age/Math.max(days/2,1));W+=w;S+=w*h.sc;if(h.sc>0)P++;else if(h.sc<0)N++;sc.push({k:w*h.sc,z,h})});
+ const x=W?S/W:0,ind=x>.15?'Up':x<-.15?'Down':'Unchanged',dir=ind==='Up'?1:ind==='Down'?-1:0;
+ // the quoted headline is the strongest one pointing the same way as the outcome
+ const best=sc.filter(o=>o.k&&(dir?Math.sign(o.k)===dir:true)).sort((a,b)=>Math.abs(b.k)-Math.abs(a.k))[0]||null;
+ return{ind,x,P,N,U:arr.length-P-N,best}}
+const IND={Up:['up','▲ Up'],Down:['dn','▼ Down'],Unchanged:['un','■ Unchanged']};
+function indHtml(ind,reason){const k=IND[ind];return`<span class="ind ${k[0]}">Indicates: ${k[1]}</span> <small class="indr">${reason}</small>`}
+function toneReason(t){if(!t)return'';const parts=[`${t.P} positive, ${t.N} negative, ${t.U} neutral headline${t.P+t.N+t.U>1?'s':''}, newer ones count more`];
+ if(t.best)parts.push(`${t.ind==='Unchanged'?'most notable':'main reason'}: “${esc(t.best.z.t.slice(0,80))}” (${t.best.h.why||'wording'})`);return parts.join('; ')}
+function summary(r,D,co,sec){const L=[],x=EXP[r.s],hd=hdec(r.h.hp||[]),sk=co[1];
+ // 1) Price and signals: technical outlook from the rule checks
+ const B=r.now.B,S=r.now.S,bn=B.filter(Boolean).length,sn=S.filter(Boolean).length,up=r.p>r.e,hp={'BUY ON DIP':1,WATCH:.5,NEUTRAL:0,AVOID:-1}[hd.label];
+ const tech=(r.dec==='BUY'?3:r.dec==='SELL'?-3:bn===2?1:sn===2?-1:0)+(up?1:-1)+hp,ti=tech>=2?'Up':tech<=-2?'Down':'Unchanged';
+ const rsiNote=r.r>=70?'RSI above 70 (stretched, pullback risk)':r.r<=30?'RSI below 30 (oversold, bounce possible)':`RSI ${f(r.r,0)}`;
+ L.push(`<b>Price & signals:</b> PKR ${f(r.p)}${r.chg!=null?` (${r.chg>0?'+':''}${f(r.chg,1)}% ${r.chgOpen?'vs open':'today'})`:''}. Rules say <b>${r.dec}</b>, history says <b>${hd.label}</b>${x?`, brokers said <b>${x.r}</b> (${x.d})`:''}.<br>${indHtml(ti,`trend ${up?'above':'below'} 200-EMA, Buy checks ${bn}/3, Sell checks ${sn}/3, ${rsiNote}, volume ${f(r.vr,1)}× normal`)}`);
+ // 2) PSX announcements
+ if(D.ann==null)L.push('<b>PSX announcements:</b> loading…');else if(!D.ann.length)L.push(`<b>PSX announcements:</b> none found.<br>${indHtml('Unchanged','no company events')}`);else{
+  const res=D.ann.find(z=>/result/i.test(z.c+' '+z.t)),mt=D.ann.find(z=>/meeting|AGM|EOGM/i.test(z.c+' '+z.t)),pay=D.ann.find(z=>TAGS[1][1].test(z.t)&&within(z,60)),n30=D.ann.filter(z=>within(z,30)),t=tone(n30,30,sk);
+  const upcoming=D.ann.find(z=>within(z,14)&&/board meeting/i.test(z.t)&&!/result/i.test(z.t));
+  let ind=t?t.ind:'Unchanged',why=t&&(t.P||t.N)?toneReason(t):'titles only say an event happened, not whether it was good or bad';
+  if(pay){ind='Up';why=`payout announced: “${esc(pay.t.slice(0,80))}”`}else if(n30.some(z=>RISK.test(z.t))){ind='Down';why='a risk-type notice was filed'}
+  else if(res&&within(res,10)&&ind==='Unchanged')why=`fresh results ${ago(res.d)}: the direction depends on the numbers. Open the PDF, or see company news below`;
+  if(upcoming)why+=`. A board meeting notice was filed ${ago(upcoming.d)}: results or a payout may follow, which often moves the price`;
+  L.push(`<b>PSX announcements:</b> ${n30.length} in the last 30 days.${res?` Latest results: “${esc(res.t)}” (${ago(res.d)}).`:''}${mt&&mt!==res?` Latest meeting notice: “${esc(mt.t.slice(0,90))}” (${ago(mt.d)}).`:''}<br>${indHtml(ind,why)}`)}
+ // 3-5) News: company, sector, market
+ const one=(label,arr,err,days)=>{if(arr==null)return`<b>${label}:</b> loading…`;if(!arr.length)return`<b>${label}:</b> ${err?'could not load.':`nothing in the last ${days} days.`}<br>${indHtml('Unchanged','no news flow')}`;
+  const t=topics(arr),tn=tone(arr,days,sk);return`<b>${label}:</b> ${arr.length} item${arr.length>1?'s':''} in ${days} days${t?`, mostly about ${t}`:''}. Latest: “${esc(arr[0].t)}” (${esc(arr[0].s)}, ${ago(arr[0].d)}).<br>${indHtml(tn.ind,toneReason(tn))}`};
  L.push(one(`News about ${esc(co[0])}`,D.co,D.coErr,60));
  L.push(one(`${sec[0]} sector`,D.sec,D.secErr,14));
  L.push(one('Market & economy',D.mk,D.mkErr,3));
@@ -407,9 +447,9 @@ function showN(i){const r=rows[i],s=r.s,co=CO[s]||[s,'MISC'],sec=SECT[co[1]]||SE
    <table><tr><th>What was checked</th><th class="r">Points</th></tr>${o.rows.map(x=>`<tr><td>${x[0]}<br><small>${x[2]}</small></td><td class="r ${x[1]>0?'yes':x[1]<0?'no':''}">${x[1]>0?'+':''}${x[1]}</td></tr>`).join('')}
    <tr class="fin"><td>Total</td><td class="r">${o.total>0?'+':''}${o.total}</td></tr></table>
    <p class="note" style="padding:8px 12px 10px">How the view is decided: <b>BUY</b> only when all three Buy rules pass, the total is +3 or more and no risk news. <b>SELL</b> when the three Sell rules pass or the total is −3 or less. <b>HOLD</b> when the price is above its 200-EMA (keep it if you own it, but it is not a new entry). Otherwise <b>WAIT</b>. This is a screening result from the app's own rules, not advice from a person.</p></div>`+
-  `<div class="sec"><h2>Summary of everything found</h2><ul class="sum">${summary(r,D,co,sec).map(x=>`<li>${x}</li>`).join('')}</ul></div>`+
+  `<div class="sec"><h2>Summary of everything found, with analysis</h2><ul class="sum">${summary(r,D,co,sec).map(x=>`<li>${x}</li>`).join('')}</ul></div>`+
   `<div class="sec"><h2>All items</h2>${fold('Company announcements (PSX)',D.ann,D.annErr||'None found on PSX.')}${fold(`News about ${esc(co[0])}, 60 days`,D.co,D.coErr||'None found.')}${fold(`${sec[0]} sector, 14 days`,D.sec,D.secErr||'None found.')}${fold('Pakistan market & economy, 3 days',D.mk,D.mkErr||'None found.')}${wait?'<p class="nl">Loading…</p>':''}</div>`+
-  `<p class="note">Sources: PSX, Google News, FinHisaab and the broker reports listed under Experts. Read the full story before acting. Not investment advice.</p>`};
+  `<p class="note">Sources: PSX, Google News, FinHisaab and the broker reports listed under Experts. Each “Indicates” line comes from reading the headlines for price-moving words and sector rules, newest counting most. It does not read the full articles or the results PDFs, so read them before acting. Not investment advice.</p>`};
  sheet.dataset.s=s;sheet.style.display='block';sheet.scrollTop=0;
  const c=NC[s];if(c&&Date.now()-c.t<30*6e4){draw(c.D);return}
  const D={ann:r.q&&r.q.ann?r.q.ann.slice(0,10):null,co:null,sec:null,mk:null},why=e=>IN_APP?`Could not load (${esc(e&&e.message||e)}). Check your internet and try again.`:'News loads in the phone app. Browsers block these sources.';
