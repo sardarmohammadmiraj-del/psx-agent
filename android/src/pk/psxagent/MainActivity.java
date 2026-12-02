@@ -23,6 +23,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private static final String APP_HOST = "app.psx.local";
     private static final String PSX = "https://dps.psx.com.pk";
+    private static final String NEWS = "https://news.google.com";
     private WebView web;
 
     @Override
@@ -76,8 +77,9 @@ public class MainActivity extends Activity {
             if (path.equals("/") || path.equals("/index.html")) {
                 return reply("text/html", "UTF-8", 200, "OK", getAssets().open("index.html"));
             }
-            if (path.startsWith("/psx/")) {
-                String target = PSX + path.substring(4) + (u.getEncodedQuery() != null ? "?" + u.getEncodedQuery() : "");
+            if (path.startsWith("/psx/") || path.startsWith("/news/rss/")) {
+                String base = path.startsWith("/psx/") ? PSX : NEWS;
+                String target = base + path.substring(path.indexOf('/', 1)) + (u.getEncodedQuery() != null ? "?" + u.getEncodedQuery() : "");
                 HttpURLConnection c = (HttpURLConnection) new URL(target).openConnection();
                 c.setConnectTimeout(10000);
                 c.setReadTimeout(20000);
