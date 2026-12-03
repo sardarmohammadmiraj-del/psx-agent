@@ -47,6 +47,7 @@ td.r{text-align:right;white-space:nowrap}
 .fp{border-bottom:1px solid var(--line);background:#0d2040}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 0}.fchip{background:var(--panel);color:var(--ink);border:1px solid var(--gold);border-radius:16px;font-weight:600;font-size:12.5px;padding:0 12px;min-height:34px}
 .tabs{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}.tabs button{flex:1;background:var(--panel);color:var(--mute);border:1px solid var(--line);min-height:40px}.tabs button.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.bt{margin:12px 14px;padding:10px 12px;border:1px solid var(--sell);border-left:5px solid var(--sell);border-radius:10px;font-size:13px;line-height:1.45;color:var(--ink);background:var(--panel)}.bt b{color:var(--gold)}.bt table{width:100%;margin-top:6px;font-size:12.5px}.bt td{padding:2px 0}.bt td.r{text-align:right}
 .none{margin:12px 14px 4px;padding:12px;border:1px solid var(--gold);border-radius:10px;color:var(--ink);font-size:14px;line-height:1.45}.none small{color:var(--mute)}
 .sh{padding:12px 14px 4px;color:var(--gold);font-size:12.5px;font-weight:700;letter-spacing:.3px}
 .card{padding:10px 14px 12px;border-bottom:1px solid var(--line)}
@@ -77,7 +78,7 @@ td.r{text-align:right;white-space:nowrap}
 <div id="chips" class="chips" hidden></div>
 <div class="tabs" role="tablist"><button class="on" data-t="all" role="tab">All agree</button><button data-t="top" role="tab">Top picks</button><button data-t="near" role="tab">Near BUY</button></div>
 <div id="list"></div>
-<p class="note">Ranked by how many rules pass, volume and past results of the same rules. Tap ☆ to pin a stock to the top. Tap a stock or its Rules badge for the 3-factor results, History for the history-based proposal, Experts for the broker rating and its date, and News for announcements and news that can affect the price. Screening aid only, not investment advice.</p>
+<p class="note">Ranked by how many rules pass, volume and past results of the same rules. Tap ☆ to pin a stock to the top. Tap a stock or its Rules badge for the 3-factor results, History for the history-based proposal, Experts for the broker rating and its date, and News for announcements and news that can affect the price. Screening aid only, not investment advice. Tested on past prices, the Buy/Sell rules did not beat the average stock, so use the app to find stocks to study, not as a reason to buy.</p>
 <div id="sheet"></div>
 <script>
 // ---------- Config (rules from the 3-Factor sheet) ----------
@@ -91,6 +92,17 @@ const budget=()=>BUD>0?BUD:0,saveBud=v=>{BUD=v>0?v:0;try{v>0?localStorage.setIte
 const IN_APP=location.host==='app.psx.local';
 let AR=[],TAB='all',CLOSE=false,WL=new Set();try{WL=new Set(JSON.parse(localStorage.getItem('psxWatch')||'[]'))}catch(e){}
 let hist={},rows=[],demo=null,nextAt=0,busy=false,SYM='',allSyms=[],LERR='',again=false,LV=null,DEC='',TOP=10,AMT=0,FETCHED=null;
+
+// ---------- Back-test (FinHisaab daily prices, 75 stocks, Sep 2023 to Nov 2026) ----------
+// Average price change 10 trading days after each signal, and how often the price was higher. Costs not included.
+const BT={period:'Sep 2023 to Nov 2026',base:['+2.0%','53%'],
+ rules:{n:177,a:'-0.2%',w:'49%'},hist:{n:2237,a:'+1.1%',w:'50%'},both:{n:144,a:'0.0%',w:'49%'},sell:{n:94,a:'+3.1%',w:'51%'},vol:{n:7248,a:'+2.9%',w:'54%'}};
+function btBox(k){const row=(l,x)=>`<tr><td>${l}</td><td class="r">${x.a} · up ${x.w}</td></tr>`,b=`<tr><td>Any stock on any day</td><td class="r">${BT.base[0]} · up ${BT.base[1]}</td></tr>`;
+ const t={rules:`<b>⚠ Tested on past prices: the 3-Factor Buy rule did worse than average.</b> From ${BT.period}, across 75 stocks, stocks given a Rules BUY moved ${BT.rules.a} in the next 10 trading days, while the average stock moved ${BT.base[0]}. It was below average in each of the 3 years.<table>${row('After a Rules BUY ('+BT.rules.n+' times)',BT.rules)}${row('After a Rules SELL ('+BT.sell.n+' times)',BT.sell)}${b}</table>`,
+  hist:`<b>⚠ Tested on past prices: BUY ON DIP did slightly worse than average.</b> From ${BT.period}, across 75 stocks, stocks marked BUY ON DIP moved ${BT.hist.a} in the next 10 trading days, against ${BT.base[0]} for the average stock.<table>${row('After BUY ON DIP ('+BT.hist.n+' times)',BT.hist)}${b}</table>`,
+  all:`<b>⚠ Tested on past prices, these signals did not beat the market.</b> From ${BT.period}, across 75 stocks, stocks with Rules BUY and History BUY ON DIP together moved ${BT.both.a} in the next 10 trading days, while the average stock moved ${BT.base[0]}. Expert ratings could not be tested. Use this list to find stocks to study, not as a reason to buy.`,
+  short:`Tested on past prices (${BT.period}, 75 stocks), the Buy rule and BUY ON DIP did not beat the average stock. Treat this view as a starting point only.`}[k];
+ return `<div class="bt">${t}</div>`}
 
 // ---------- Indicators ----------
 function ema(a,n){const k=2/(n+1);let e=a.slice(0,n).reduce((x,y)=>x+y,0)/n;const o=Array(n-1).fill(null);o.push(e);for(let i=n;i<a.length;i++){e=a[i]*k+e*(1-k);o.push(e)}return o}
@@ -292,9 +304,9 @@ function render(){
  const msg=t=>`<p class="note" style="padding-top:16px">${t}</p>`;let h='';
  if(!rows.length&&(SYM||TAB!=='all'))h=msg(SYM?(demo!==false?`No data for ${SYM} in the saved copy. The app is not connected to PSX (tap the status line at the top for details), so only saved stocks can be searched.`:(MODE==='quote'&&QV&&QV[SYM]?`${SYM} is PKR ${f(QV[SYM].p)} on PSX (as of ${QV[SYM].at}). It is not one of the 81 stocks the app tracks, so it has no 200-EMA and RSI starting values for the 3-factor check yet.`:`No data for ${SYM} on PSX, or too little price history.`)):TAB==='near'?'No stock has exactly 2 of the 3 Buy checks within your price limit.':'No stocks match your price and decision filters. Remove a filter above, or raise the price limit.');
  else if(SYM)h=rows.map(card).join('');
- else if(TAB==='all'&&!CLOSE)h=`<div class="sh">✓ ALL THREE AGREE: RULES BUY · HISTORY BUY ON DIP · EXPERTS BUY OR NOT RATED</div>`+rows.map(card).join('');
+ else if(TAB==='all'&&!CLOSE)h=`<div class="sh">✓ ALL THREE AGREE: RULES BUY · HISTORY BUY ON DIP · EXPERTS BUY OR NOT RATED</div>${btBox('all')}`+rows.map(card).join('');
  else if(TAB==='all'){const inG=r=>!G||r.p<=G,c=k=>AR.filter(r=>inG(r)&&agree(r)[k]).length;
-  h=`<div class="none"><b>No stock passes all three today.</b><br>Rules BUY: ${c(0)} stock${c(0)===1?'':'s'} · History BUY ON DIP: ${c(1)} · Experts BUY or not rated: ${c(2)}.<br><small>The list fills in by itself on any refresh when a stock passes all three.</small></div>`+
+  h=`<div class="none"><b>No stock passes all three today.</b><br>Rules BUY: ${c(0)} stock${c(0)===1?'':'s'} · History BUY ON DIP: ${c(1)} · Experts BUY or not rated: ${c(2)}.<br><small>The list fills in by itself on any refresh when a stock passes all three.</small></div>${btBox('all')}`+
    rows.map((r,i)=>(i===0||acount(rows[i-1])!==acount(r)?`<div class="sh">CLOSEST: ${acount(r)} OF 3 AGREE</div>`:'')+card(r,i)).join('')}
  else if(TAB==='near')h=`<div class="sh">2 OF 3 BUY CHECKS PASS · ✗ SHOWS WHAT IS MISSING</div>`+rows.map(card).join('');
  else{const nw=rows.filter(r=>WL.has(r.s)).length,rest=rows.length-nw;
@@ -325,7 +337,7 @@ function hs(h){return h.snap?pf(h.hp):h.n<3?`Few past signals (${h.n})`:`${h.n} 
 const yn=v=>v?'<span class="yes">YES</span>':'<span class="no">NO</span>';
 function show(i){const r=rows[i],B=r.now.B,S=r.now.S,h=r.h;
  $('#sheet').dataset.s='';$('#sheet').innerHTML=`<div class="bar"><b style="font:700 18px Georgia,serif">${r.s}</b><button onclick="$('#sheet').style.display='none'">Close</button></div>
- ${planHtml(r)}<div class="sec"><h2>Inputs</h2><table><tr><td>Stock price${r.q?`<br><small>PSX, as of ${r.q.at}</small>`:''}</td><td class="r">${f(r.p)}</td></tr>${r.q?`<tr><td>Previous close (LDCP)</td><td class="r">${f(r.q.ldcp)}</td></tr><tr><td>Bid / Ask<br><small>best buyer / seller offer now</small></td><td class="r">${f(r.q.bid)} / ${f(r.q.ask)}</td></tr><tr><td>Volume today</td><td class="r">${r.q.v.toLocaleString()}</td></tr>`:''}<tr><td>200-EMA${r.q?' (estimated)':''}</td><td class="r">${f(r.e)}</td></tr><tr><td>Current RSI (14)${r.q?' (estimated)':''}</td><td class="r">${f(r.r)}</td></tr><tr><td>Volume ratio (today / 20-day avg)${r.vf&&r.vf<1?`<br><small>market ${Math.round(r.vf*100)}% through the day, so today's volume is compared with ${Math.round(r.vf*100)}% of a normal day</small>`:''}</td><td class="r">${f(r.vr)}</td></tr><tr><td>Day colour</td><td class="r">${r.green?'Green':'Red'}</td></tr></table></div>
+ ${btBox('rules')}${planHtml(r)}<div class="sec"><h2>Inputs</h2><table><tr><td>Stock price${r.q?`<br><small>PSX, as of ${r.q.at}</small>`:''}</td><td class="r">${f(r.p)}</td></tr>${r.q?`<tr><td>Previous close (LDCP)</td><td class="r">${f(r.q.ldcp)}</td></tr><tr><td>Bid / Ask<br><small>best buyer / seller offer now</small></td><td class="r">${f(r.q.bid)} / ${f(r.q.ask)}</td></tr><tr><td>Volume today</td><td class="r">${r.q.v.toLocaleString()}</td></tr>`:''}<tr><td>200-EMA${r.q?' (estimated)':''}</td><td class="r">${f(r.e)}</td></tr><tr><td>Current RSI (14)${r.q?' (estimated)':''}</td><td class="r">${f(r.r)}</td></tr><tr><td>Volume ratio (today / 20-day avg)${r.vf&&r.vf<1?`<br><small>market ${Math.round(r.vf*100)}% through the day, so today's volume is compared with ${Math.round(r.vf*100)}% of a normal day</small>`:''}</td><td class="r">${f(r.vr)}</td></tr><tr><td>Day colour</td><td class="r">${r.green?'Green':'Red'}</td></tr></table></div>
  <div class="sec"><h2>Buy rules</h2><table><tr><th>Factor</th><th class="r">Result</th></tr>
  <tr><td>1 Trend: price above 200-EMA<br><small>${f(r.p)} vs ${f(r.e)}</small></td><td class="r">${yn(B[0])}</td></tr>
  <tr><td>2 Location: RSI ${CFG.buy.lo} to ${CFG.buy.hi}<br><small>RSI ${f(r.r)}</small></td><td class="r">${yn(B[1])}</td></tr>
@@ -459,7 +471,7 @@ function showN(i){const r=rows[i],s=r.s,co=CO[s]||[s,'MISC'],sec=SECT[co[1]]||SE
  const fold=(h,arr,empty)=>arr==null?'':`<details class="fold"><summary>${h} (${arr.length})</summary>${arr.length?arr.map(item).join(''):`<p class="nl">${empty}</p>`}</details>`;
  const draw=D=>{if(sheet.dataset.s!==s||sheet.style.display!=='block')return;const o=overall(r,D),wait=[D.ann,D.co,D.sec,D.mk].some(x=>x==null);
   sheet.innerHTML=head+
-  `<div class="sec ov"><h2>Overall view (rule-based)</h2><div class="ovv k-${o.v}">${o.v}${wait?' <small>updating…</small>':''}</div><p class="ovt">${o.why}</p>
+  `<div class="sec ov"><h2>Overall view (rule-based)</h2><div class="ovv k-${o.v}">${o.v}${wait?' <small>updating…</small>':''}</div><p class="ovt">${o.why}</p><p class="ovt" style="color:var(--mute);font-size:12.5px">⚠ ${btBox('short').replace(/<[^>]+>/g,'')}</p>
    <table><tr><th>What was checked</th><th class="r">Points</th></tr>${o.rows.map(x=>`<tr><td>${x[0]}<br><small>${x[2]}</small></td><td class="r ${x[1]>0?'yes':x[1]<0?'no':''}">${x[1]>0?'+':''}${x[1]}</td></tr>`).join('')}
    <tr class="fin"><td>Total</td><td class="r">${o.total>0?'+':''}${o.total}</td></tr></table>
    <p class="note" style="padding:8px 12px 10px">How the view is decided: <b>BUY</b> only when all three Buy rules pass, the total is +3 or more and no risk news. <b>SELL</b> when the three Sell rules pass or the total is −3 or less. <b>HOLD</b> when the price is above its 200-EMA (keep it if you own it, but it is not a new entry). Otherwise <b>WAIT</b>. This is a screening result from the app's own rules, not advice from a person.</p></div>`+
@@ -489,7 +501,7 @@ function hdec(hp){const[m1,m3,m6,y1,dh]=hp,k=v=>v!=null,
 function showH(i){const r=rows[i],h=r.h,hp=h.hp||[],d=hdec(hp),g=v=>v==null?'–':(v>0?'+':'')+f(v,1)+'%',cl=v=>v==null?'':v>=0?'yes':'no',
  pt=v=>`<td class="r ${v>0?'yes':v<0?'no':''}">${v>0?'+':''}${v}</td>`,R=(l,v)=>`<tr><td>${l}</td><td class="r ${cl(v)}">${g(v)}</td></tr>`;
  $('#sheet').dataset.s='';$('#sheet').innerHTML=`<div class="bar"><b style="font:700 18px Georgia,serif">${r.s}</b><button onclick="$('#sheet').style.display='none'">Close</button></div>
- <div class="sec"><h2>Proposed decision from history</h2><table><tr class="fin"><td>Proposal (score ${d.s})</td><td class="r ${d.cls}">${d.label}</td></tr>
+ ${btBox('hist')}<div class="sec"><h2>Proposed decision from history</h2><table><tr class="fin"><td>Proposal (score ${d.s})</td><td class="r ${d.cls}">${d.label}</td></tr>
  <tr><td>Rule decision (3-factor)</td><td class="r ${r.dec}">${r.dec==='BUY'?'BUY':r.dec==='SELL'?'SELL':'WAIT'}</td></tr></table></div>
  <div class="sec"><h2>How it was decided</h2><table><tr><th>Check</th><th class="r">Points</th></tr>${d.rows.map(x=>`<tr><td>${x[0]}<br><small>${x[1]}<br>${x[3]}</small></td>${pt(x[2])}</tr>`).join('')}</table></div>
  <div class="sec"><h2>Price history${h.quote?' (1–6 months to 27 Nov; 1 year and 52-week live)':h.snap?' (saved to 27 Nov)':''}</h2><table>${R('1 month',hp[0])}${R('3 months',hp[1])}${R('6 months',hp[2])}${R('1 year',hp[3])}${R('From 52-week high',hp[4])}${R('From 52-week low',hp[5])}
