@@ -47,7 +47,7 @@ td.r{text-align:right;white-space:nowrap}
 .fp{border-bottom:1px solid var(--line);background:#0d2040}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 0}.fchip{background:var(--panel);color:var(--ink);border:1px solid var(--gold);border-radius:16px;font-weight:600;font-size:12.5px;padding:0 12px;min-height:34px}
 .tabs{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}.tabs button{flex:1;background:var(--panel);color:var(--mute);border:1px solid var(--line);min-height:40px}.tabs button.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
-.bt{margin:12px 14px;padding:10px 12px;border:1px solid var(--sell);border-left:5px solid var(--sell);border-radius:10px;font-size:13px;line-height:1.45;color:var(--ink);background:var(--panel)}.bt b{color:var(--gold)}.bt table{width:100%;margin-top:6px;font-size:12.5px}.bt td{padding:2px 0}.bt td.r{text-align:right}
+.bt{margin:12px 14px;padding:10px 12px;border:1px solid var(--gold);border-left:5px solid var(--gold);border-radius:10px;font-size:13px;line-height:1.45;color:var(--ink);background:var(--panel)}.bt b{color:var(--gold)}.bt table{width:100%;margin-top:6px;font-size:12.5px}.bt td{padding:2px 0}.bt td.r{text-align:right}
 .none{margin:12px 14px 4px;padding:12px;border:1px solid var(--gold);border-radius:10px;color:var(--ink);font-size:14px;line-height:1.45}.none small{color:var(--mute)}
 .sh{padding:12px 14px 4px;color:var(--gold);font-size:12.5px;font-weight:700;letter-spacing:.3px}
 .card{padding:10px 14px 12px;border-bottom:1px solid var(--line)}
@@ -76,16 +76,16 @@ td.r{text-align:right;white-space:nowrap}
 <div class="bud" id="srcrow"><label>Data source (web only)</label><button class="g" id="cfg">Set proxy</button></div>
 <div class="bud" style="justify-content:flex-end;border-bottom:0"><button id="fd">Done</button></div></div>
 <div id="chips" class="chips" hidden></div>
-<div class="tabs" role="tablist"><button class="on" data-t="all" role="tab">All agree</button><button data-t="top" role="tab">Top picks</button><button data-t="near" role="tab">Near BUY</button></div>
+<div class="tabs" role="tablist"><button class="on" data-t="all" role="tab">Buy signals</button><button data-t="top" role="tab">Top picks</button><button data-t="near" role="tab">Near BUY</button></div>
 <div id="list"></div>
-<p class="note">Ranked by how many rules pass, volume and past results of the same rules. Tap ☆ to pin a stock to the top. Tap a stock or its Rules badge for the 3-factor results, History for the history-based proposal, Experts for the broker rating and its date, and News for announcements and news that can affect the price. Screening aid only, not investment advice. Tested on past prices, the Buy/Sell rules did not beat the average stock, so use the app to find stocks to study, not as a reason to buy.</p>
+<p class="note">Ranked by how many rules pass, volume and past results of the same rules. Tap ☆ to pin a stock to the top. Tap a stock or its Rules badge for the 3-factor results, History for the history-based proposal, Experts for the broker rating and its date, and News for announcements and news that can affect the price. Screening aid only, not investment advice. Back-tested on past prices: the Buy signal beat the average stock, but many signals still lost money, and the Sell signal is not reliable. Use a stop-loss.</p>
 <div id="sheet"></div>
 <script>
 // ---------- Config (rules from the 3-Factor sheet) ----------
 // Sheet fixes applied: RSI is read from the RSI cell, volume ratio from the volume cell,
 // and the Sell RSI window is 55-70 (the sheet's ">70 AND <=45" can never be true).
 const CFG={base:(()=>{try{return localStorage.getItem('psxBase')}catch(e){return null}})()||'https://app.psx.local/psx',universe:40,top:10,every:600000,fwd:10,
- buy:{lo:30,hi:45,vol:1.5},sell:{lo:55,hi:70,vol:1.5}};
+ buy:{near:.98,vol:1.5},sell:{lo:55,hi:70,vol:1.5}};
 const $=s=>document.querySelector(s),f=(x,d=2)=>x==null||isNaN(x)?'–':(+x).toFixed(d);
 let BUD=0;try{BUD=parseFloat(localStorage.getItem("psxBudget"))||0}catch(e){}
 const budget=()=>BUD>0?BUD:0,saveBud=v=>{BUD=v>0?v:0;try{v>0?localStorage.setItem("psxBudget",v):localStorage.removeItem("psxBudget")}catch(e){}};
@@ -93,22 +93,24 @@ const IN_APP=location.host==='app.psx.local';
 let AR=[],TAB='all',CLOSE=false,WL=new Set();try{WL=new Set(JSON.parse(localStorage.getItem('psxWatch')||'[]'))}catch(e){}
 let hist={},rows=[],demo=null,nextAt=0,busy=false,SYM='',allSyms=[],LERR='',again=false,LV=null,DEC='',TOP=10,AMT=0,FETCHED=null;
 
-// ---------- Back-test (FinHisaab daily prices, 75 stocks, Sep 2023 to Nov 2026) ----------
+// ---------- Back-test (FinHisaab daily prices, 75 stocks, Dec 2023 to Nov 2026; details in BACKTEST.md) ----------
 // Average price change 10 trading days after each signal, and how often the price was higher. Costs not included.
-const BT={period:'Sep 2023 to Nov 2026',base:['+2.0%','53%'],
- rules:{n:177,a:'-0.2%',w:'49%'},hist:{n:2237,a:'+1.1%',w:'50%'},both:{n:144,a:'0.0%',w:'49%'},sell:{n:94,a:'+3.1%',w:'51%'},vol:{n:7248,a:'+2.9%',w:'54%'}};
-function btBox(k){const row=(l,x)=>`<tr><td>${l}</td><td class="r">${x.a} · up ${x.w}</td></tr>`,b=`<tr><td>Any stock on any day</td><td class="r">${BT.base[0]} · up ${BT.base[1]}</td></tr>`;
- const t={rules:`<b>⚠ Tested on past prices: the 3-Factor Buy rule did worse than average.</b> From ${BT.period}, across 75 stocks, stocks given a Rules BUY moved ${BT.rules.a} in the next 10 trading days, while the average stock moved ${BT.base[0]}. It was below average in each of the 3 years.<table>${row('After a Rules BUY ('+BT.rules.n+' times)',BT.rules)}${row('After a Rules SELL ('+BT.sell.n+' times)',BT.sell)}${b}</table>`,
-  hist:`<b>⚠ Tested on past prices: BUY ON DIP did slightly worse than average.</b> From ${BT.period}, across 75 stocks, stocks marked BUY ON DIP moved ${BT.hist.a} in the next 10 trading days, against ${BT.base[0]} for the average stock.<table>${row('After BUY ON DIP ('+BT.hist.n+' times)',BT.hist)}${b}</table>`,
-  all:`<b>⚠ Tested on past prices, these signals did not beat the market.</b> From ${BT.period}, across 75 stocks, stocks with Rules BUY and History BUY ON DIP together moved ${BT.both.a} in the next 10 trading days, while the average stock moved ${BT.base[0]}. Expert ratings could not be tested. Use this list to find stocks to study, not as a reason to buy.`,
-  short:`Tested on past prices (${BT.period}, 75 stocks), the Buy rule and BUY ON DIP did not beat the average stock. Treat this view as a starting point only.`}[k];
+const BT={period:'Dec 2023 to Nov 2026',base:{a:'+1.7%',w:'51%'},
+ rules:{n:765,a:'+3.5%',w:'56%',x:'+1.8%',chk:'+2.5%'},old:{n:171,a:'0.0%',w:'50%'},sell:{n:81,a:'+1.9%',w:'47%'},hist:{n:2237,a:'+1.1%',w:'50%'}};
+function btBox(k){const row=(l,x)=>`<tr><td>${l}</td><td class="r">${x.a} · up ${x.w}</td></tr>`,b=row('Any stock on any day',BT.base);
+ const t={rules:`<b>Tested on past prices.</b> From ${BT.period}, across 75 stocks, stocks given this Buy signal moved ${BT.rules.a} on average in the next 10 trading days, against ${BT.base.a} for the average stock. That is ${BT.rules.x} better than the average stock on the same days. On the last year, which was kept aside to check the rule, it was ${BT.rules.chk} better.<table>${row('After a Buy signal ('+BT.rules.n+' times)',BT.rules)}${row('Old 3-Factor Buy rule ('+BT.old.n+' times)',BT.old)}${row('After a Sell signal ('+BT.sell.n+' times)',BT.sell)}${b}</table><small>⚠ Only 56% of signals went up: losses are common, so use a stop-loss and never put everything in one stock. The Sell signal gave mixed results and is not reliable. Trading costs (about 0.5%) are not included.</small>`,
+  hist:`<b>⚠ For information only.</b> Tested on past prices, BUY ON DIP moved ${BT.hist.a} in the next 10 trading days, below the ${BT.base.a} of the average stock. Stocks near their 1-year high, which History marks down, actually did better. So History is no longer part of the Buy signal.<table>${row('After BUY ON DIP ('+BT.hist.n+' times)',BT.hist)}${b}</table>`,
+  all:`<b>Tested on past prices.</b> The Buy signal (price above its 200-day average, within 2% of its 1-year high, on an up day with at least 1.5x normal volume) moved ${BT.rules.a} on average 10 trading days later, against ${BT.base.a} for the average stock (${BT.period}, 75 stocks). <small>⚠ Only 56% went up, so losses are common: use a stop-loss and spread your money. Expert ratings could not be tested.</small>`,
+  short:`Tested on past prices (${BT.period}), the Buy signal beat the average stock by about ${BT.rules.x} over 10 days, but only 56% of signals went up. The Sell signal is not reliable.`}[k];
  return `<div class="bt">${t}</div>`}
 
 // ---------- Indicators ----------
 function ema(a,n){const k=2/(n+1);let e=a.slice(0,n).reduce((x,y)=>x+y,0)/n;const o=Array(n-1).fill(null);o.push(e);for(let i=n;i<a.length;i++){e=a[i]*k+e*(1-k);o.push(e)}return o}
 function rsi(a,n=14){const o=Array(a.length).fill(null);let g=0,l=0;for(let i=1;i<=n;i++){const d=a[i]-a[i-1];d>0?g+=d:l-=d}g/=n;l/=n;o[n]=100-100/(1+g/(l||1e-9));for(let i=n+1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;o[i]=100-100/(1+g/(l||1e-9))}return o}
-function rules(p,e,r,vr,green){
- const B=[p>e,r>=CFG.buy.lo&&r<=CFG.buy.hi,vr>=CFG.buy.vol&&green];
+// Buy rule (v2.3, back-tested): 1 trend: price above 200-EMA; 2 strength: within 2% of its highest close of the past year
+// (hc, the 52-week high close before today); 3 fuel: volume at least 1.5x normal on a green day.
+function rules(p,e,r,vr,green,hc){
+ const B=[p>e,hc>0&&p>=hc*CFG.buy.near,vr>=CFG.buy.vol&&green];
  const S=[p<e,r>=CFG.sell.lo&&r<=CFG.sell.hi,vr>=CFG.sell.vol&&!green];
  return{B,S,buy:B.every(Boolean),sell:S.every(Boolean)}}
 
@@ -122,33 +124,34 @@ function analyze(x,bars){
  const av=i=>{let s=0;for(let k=i-20;k<i;k++)s+=b[k].v;return s/20};
  const vr=i=>b[i].v/(av(i)||1);
  const vf=x.v>0?dayFrac(ymd(new Date(Date.UTC(pkt().getFullYear(),pkt().getMonth(),pkt().getDate())))):1,vn=vr(n)/vf;
- const now=rules(c[n],E[n],R[n],vn,c[n]>b[n].o);
+ const hcAt=i=>Math.max(...c.slice(Math.max(0,i-250),i));
+ const now=rules(c[n],E[n],R[n],vn,c[n]>b[n].o,hcAt(n));
  // backtest same BUY rules on this symbol's history
  const rets=[];for(let i=200;i<n-CFG.fwd;i++){
-  if(rules(c[i],E[i],R[i],vr(i),c[i]>b[i].o).buy){rets.push(c[i+CFG.fwd]/c[i]-1);i+=CFG.fwd}}
+  if(rules(c[i],E[i],R[i],vr(i),c[i]>b[i].o,hcAt(i)).buy){rets.push(c[i+CFG.fwd]/c[i]-1);i+=CFG.fwd}}
  const win=rets.length?rets.filter(r=>r>0).length/rets.length*100:null,avg=rets.length?rets.reduce((s,r)=>s+r,0)/rets.length*100:null;
  const y1=(c[n]/c[Math.max(0,n-250)]-1)*100;
  const rt=k=>n>=k?(c[n]/c[n-k]-1)*100:null,w=c.slice(-250),hp=[rt(21),rt(63),rt(126),rt(250),(c[n]/Math.max(...w)-1)*100,(c[n]/Math.min(...w)-1)*100];
  const bn=now.B.filter(Boolean).length;
  const score=bn*30+Math.min(vn,3)*3+(rets.length>=3?win*.3+avg*2:0)+(y1>0?3:0);
- return{s:x.s,p:c[n],e:E[n],r:R[n],vr:vn,vf,green:c[n]>b[n].o,now,chg:x.l>0?(x.c/x.l-1)*100:null,
+ return{s:x.s,p:c[n],e:E[n],r:R[n],vr:vn,vf,hc:hcAt(n),green:c[n]>b[n].o,now,chg:x.l>0?(x.c/x.l-1)*100:null,
   dec:now.buy?'BUY':now.sell?'SELL':'WAIT',h:{n:rets.length,win,avg,y1,hp},score}}
 
 // Saved FinHisaab snapshot, Fri 27 Nov 2026 close, stocks priced at or below PKR 100 (symbol, price, % from 200-EMA, RSI14, volume vs 1-month avg, open)
 const SNAP=[["PRL",79.98,21.5736,41.26,0.6218,82.24],["CNERGY",11.53,7.6876,42.54,0.4228,11.84],["BOP",30.93,null,null,0.7441,31.16],["FCCL",59.73,9.7774,57.6,0.3074,60.9],["PASL",7.52,119.4916,47.33,1.4763,8.11],["THCCL",76.37,7.0311,57.58,0.2835,78.05],["TPLP",13.81,15.683,63.49,0.3005,13.65],["PAEL",33.92,-17.2879,45.67,0.3991,34.37],["SNGP",90.29,-10.8889,42.53,2.0446,92.4],["TISL",5.79,null,58.49,0.1308,5.85],["TREET",27.55,8.3703,63.41,0.3209,27.85],["SSGC",25.52,-6.9466,69.7,3.0403,25.39],["NCPL",50.02,-6.8227,44.11,0.6762,50.75],["PIAHCLA",26.4,3.5887,54.47,0.5802,27.51],["TPLL",19.27,-9.2083,65.57,0.6504,17.44],["AICL",81.03,-7.1221,28.09,1.2222,80.7],["TPL",25.38,43.1052,56.82,0.4009,25.99],["MACFL",51.45,-5.4146,39.64,0.2886,53.27],["PTC",43.12,-21.7509,32.19,2.0568,43.5],["BAFL",59.88,null,null,0.7537,60.2],["NPL",52.88,-12.9228,44.98,0.2882,53],["SEARL",80.68,-9.5855,57.04,0.937,81.33],["GCIL",33.01,0.5415,48.06,1.2709,33.25],["PIBTL",13,-15.6824,38.41,1.4626,13.33],["TRG",54.26,-8.5254,53.16,2.0084,54.2],["WTL",1.18,-7.7116,52.37,0.4375,1.23],["KEL",5.99,-10.3803,45.06,0.4066,6.03],["ZUMA",37.48,null,67.77,0.4597,38.45],["MDTL",7.22,12.568,44.79,0.3582,7.5],["HASCOL",16.62,-23.6392,42.15,0.3284,16.9],["LSEFSL",3.48,38.1994,60.12,0.5897,3.78],["CWHC",20.21,null,42.65,0.4997,20.65],["TPLT",47.83,77.6007,70.8,0.5992,47.99],["SPEL",50.01,6.1898,64.22,0.3637,51.49],["LOTCHEM",25.21,-4.05,51.96,0.4988,25.6],["UNITY",8.32,-29.7279,50.72,0.3668,8.4],["DNCC",37.26,80.8413,71.16,1.0838,40.4],["KOSM",5.6,-2.3114,53.82,1.9821,5.69],["ITANZ",34.99,22.8349,48.72,0.4756,35.79],["DSIL",41.11,131.3749,66.7,0.7714,38.5],["TELE",7.61,-9.9078,57.23,2.3431,7.7],["MARI",717.89,7.2754,65.99,0.2584,725],["MLCF",107.31,9.3975,66.72,0.5625,107.1],["PSO",358.96,-5.0554,48.97,0.3954,364],["ENGROH",305.5,15.273,72.46,0.3934,306.5],["OGDC",310.02,1.3818,47.92,0.5005,310.38],["FFC",573.72,4.8066,61,0.5724,572],["NRL",472.95,1.6388,42.92,1.0213,481.82],["DGKC",201.24,-1.261,54.24,0.8688,202.51],["HUBC",212.01,0.8162,63.48,0.6804,211.2],["LUCK",423.61,-2.0026,49.21,0.8149,428],["PPL",222.19,-0.0562,51.06,0.4528,223.05],["NBP",176.85,null,null,0.4132,177.56],["UBL",427.24,null,null,0.1831,427.69],["HBL",304.12,null,null,0.4717,304.1],["EFERT",221.46,8.9349,70.22,1.0054,220.25],["ATRL",915.46,-3.9507,28.46,0.9952,928],["MEBL",548.74,null,null,0.5413,551],["SAZEW",1433.75,-18.3953,40.57,0.4303,1441.76],["GAL",529.45,-0.9542,47.67,0.3935,535.51],["GHNI",1183.27,13.6168,51.51,0.6358,1195],["POL",662.07,-2.3867,41.03,0.2511,662.2],["AKBL",116.82,null,null,0.5663,117.01],["SYS",111.55,-15.0331,45.74,0.8217,110],["FATIMA",146.61,-0.2613,53.59,0.386,146.5],["MCB",405.62,null,null,0.2692,406.49],["NML",134.09,-6.2645,59.65,2.3274,134.05],["NICL",277.03,15.571,56.39,0.0713,279.9],["FCEPL",151.84,29.5773,72.14,0.5768,151],["AIRLINK",110.18,-19.588,38,0.4978,111],["BAHL",169.89,null,null,1.4679,170.42],["MTL",296.27,3.75,52.37,0.5137,296.95],["GLAXO",332.82,-4.7273,53.63,0.2276,334.3],["CHCC",291.95,-2.0749,52.93,0.7596,294],["HCAR",205.17,-9.6378,50.3,0.5602,206.99],["PIOC",282.96,5.6307,70.42,0.421,284.98],["ILP",104.54,12.5165,63.11,0.8946,104.6],["TGL",188.54,3.5278,69.5,2.977,189.49],["KSBP",227.92,5.7855,52.26,0.3215,235],["BPL",115.25,135.2689,69.93,0.4962,116],["NETSOL",114.18,-7.0867,36.98,0.1826,115.19]];
 // Past performance to 27 Nov 2026 (FinHisaab): [1M, 3M, 6M, 1Y return %, % from 52-week high, % from 52-week low]
 const HIST={KEL:[2.7444,-16.2238,-28.3493,8.7114,-37.4739,12.594],PTC:[0.6536,-38.0816,-32.8244,8.642,-42.8874,9.5807],FCCL:[13.0608,6.017,9.2955,13.2322,-6.4673,64.727],PIAHCLA:[16.7625,3.0445,1.8126,-24.5499,-46.8278,61.9632],CNERGY:[-9.9219,-19.9861,37.9187,53.1208,-26.7937,96.4225],SNGP:[0.7027,-10.5774,-11.35,-24.8398,-29.4609,8.5216],PRL:[-15.0595,-15.7484,130.8225,127.7335,-30.1485,244.7414],SEARL:[7.6882,-8.8568,-10.2958,-22.1311,-41.298,10.4147],LOTCHEM:[4.4758,-10.1568,-13.069,-6.6642,-26.5015,36.9364],THCCL:[10.3932,-0.3653,41.7146,-10.6156,-21.268,65.9135],PAEL:[3.3516,-14.8808,-18.0478,-34.9943,-47.4923,7.6825],TRG:[1.1936,-1.3275,-21.5556,-23.0355,-33.3579,35.2443],AICL:[-14.9113,-13.6969,7.14,5.7005,-35.1189,34.6013],PIBTL:[-0.2302,-19.5545,-23.5294,-13.9073,-43.4044,5.2632],SSGC:[11.2467,-6.9971,-7.9697,-28.874,-41.1846,34.1746],GCIL:[0.1517,-4.9251,14.261,-5.7127,-18.6946,32.3046],NPL:[-0.8066,-19.7085,-26.1659,44.9561,-47.3569,47.0932],NCPL:[-0.1397,-12.6441,-24.714,84.7802,-44.0992,92.3106],HASCOL:[1.8382,-18.1281,-27.0092,null,-34.5412,17.0423],DNCC:[43.418,124.5931,103.7179,55.1853,-12.2881,166.1429],TREET:[16.2447,16.5891,14.4103,-15.2568,-25.5405,40.9207],SPEL:[19.2133,12.3315,9.455,-7.4232,-25.6909,51.9599],UNITY:[7.772,-22.3156,-30.7244,-61.7823,-63.5886,10.7856],TPLT:[9.7522,60.4495,160.087,583.2857,-3.1781,634.7158],TPLP:[11.0129,-0.2888,70.0739,26.5811,-14.1169,130.1667],TPL:[6.2814,16.9047,127.8276,260.5114,-6.8624,323],WTL:[25.5319,0.8547,-8.5271,-36.5591,-40.404,35.6322],TPLL:[15.9446,-8.2818,0.9958,-31.3502,-39.4596,57.9508],ITANZ:[-1.0464,-15.4218,-9.0954,null,-31.6602,null],DSIL:[31.8473,293.3971,337.8062,178.523,-4.1502,638.061],KOSM:[5.6604,3.512,2.7523,-17.2821,-24.7312,69.1843],MACFL:[-0.6181,-9.0025,-12.2912,112.6033,-62.2413,163.5758],LSEFSL:[48.0851,26.7298,41.5209,53.9823,-18.6916,null],PASL:[104.9046,210.7438,172.4638,null,-47.4126,327.2727],MDTL:[4.7896,32.4771,26.2238,71.4964,-26.849,90],TELE:[11.7474,-1.933,-8.2027,-31.6876,-43.9204,25.7851],MARI:[13.9997,8.0021,7.2326,1.6309,-5.7763,31.8294],MLCF:[17.4327,5.7971,17.2018,2.5908,-19.3097,51.1408],PSO:[-1.0666,-0.6036,0.9818,-20.6473,-29.1643,12.1365],ENGROH:[22.6071,14.9144,10.5122,40.589,-2.982,43.968],OGDC:[2.0877,-4.6679,-6.1484,19.1102,-11.9261,24.008],FFC:[4.4837,4.307,1.8173,-3.2692,-16.2453,22.0525],NRL:[-14.7607,-5.7662,26.9835,20.9127,-31.3451,82.6062],DGKC:[8.9964,-5.4057,0.2341,-9.3023,-21.3906,38.6906],HUBC:[9.7474,0.5931,-4.1806,-2.712,-15.1926,13.9226],LUCK:[6.4106,-4.1715,-6.5765,-6.1938,-19.9981,24.9587],PPL:[3.3057,-6.2806,-6.4581,8.1638,-21.929,18.8818],NBP:[7.2013,-6.4038,-8.9669,-18.2763,-38.5511,20.2243],UBL:[4.1135,-6.8585,4.5287,12.9637,-17.3617,45.6914],HBL:[5.722,-6.6515,3.6785,-0.6014,-17.8032,29.1106],EFERT:[13.302,21.2748,6.3944,0.1356,-15.8906,23.0265],ATRL:[-16.5366,-17.0839,3.0714,41.8021,-26.7632,43.489],MEBL:[4.7694,-4.4573,11.2228,24.4901,-9.2992,33.839],SAZEW:[-1.3425,-23.264,-35.3161,-15.7406,-42.3502,5.1136],GAL:[0.7613,-16.6601,16.4676,-4.6311,-21.3264,81.9416],GHNI:[1.3699,-9.209,34.6829,50.3768,-13.7552,100.5542],POL:[0.224,-10.4585,-0.3177,7.8149,-14.0716,10.334],AKBL:[7.2629,8.7811,17.1363,20.9943,-8.663,59.5466],SYS:[2.1333,-14.7302,-25.5738,-25.9001,-36.0378,6.1875],FATIMA:[8.4554,-6.4391,3.9419,-5.1068,-23.9575,22.175],MCB:[4.1868,0.7301,-1.8535,14.2366,-10.2611,17.571],NML:[10.6992,-6.4532,-8.6767,-5.69,-35.6574,14.509],NICL:[2.2326,6.8294,53.0552,20.3066,-4.0057,null],FCEPL:[12.7078,4.3287,33.8741,79.0144,-4.2019,137.7701],AIRLINK:[-4.9845,-17.4125,-27.7982,-35.8,-44.6332,5.4051],BAHL:[11.8065,1.1491,-3.6959,-7.3664,-17.0216,17.2464],MTL:[4.6927,-1.6368,4.0329,16.6601,-7.0963,27.428],GLAXO:[5.6571,-1.7593,-6.1898,-14.3585,-27.5328,13.5556],CHCC:[9.7268,-3.7485,1.6787,-11.9519,-22.8666,29.7556],HCAR:[1.7305,-13.8231,-14.9025,-26.37,-28.7604,39.0983],PIOC:[20.158,7.8148,3.4702,-15.8984,-33.8105,41.4729],ILP:[12.1674,-0.1337,27.5189,37.0657,-5.3937,53.3744],TGL:[14.2251,4.7503,3.2474,-8.1144,-20.4473,47.2969],KSBP:[11.6215,-7.1533,14.1998,12.7145,-13.6601,46.8557],BPL:[161.9318,169.4331,112.1817,335.5906,-13.2676,null],NETSOL:[-5.8154,-7.6064,-14.7783,-11.5775,-22.9815,30.2533]};
-function snapRow(x){const[s,p,d,r,vr,o]=x;if(d==null||r==null)return null;const e=p/(1+d/100),now=rules(p,e,r,vr,p>o);
+function snapRow(x){const[s,p,d,r,vr,o]=x;if(d==null||r==null)return null;const e=p/(1+d/100),hc=HC52[s]||0,now=rules(p,e,r,vr,p>o,hc);
  return{s,p,e,r,vr,green:p>o,now,chg:o>0?(p/o-1)*100:null,chgOpen:true,dec:now.buy?'BUY':now.sell?'SELL':'WAIT',h:{n:0,win:null,avg:null,y1:null,snap:true,hp:HIST[s]||[]},score:now.B.filter(Boolean).length*30+Math.min(vr,3)*3+(p>e?3:0)}}
 
 function snapNow(){allSyms=SNAP.filter(x=>x[2]!=null&&x[3]!=null).map(x=>x[0]);AR=SNAP.map(snapRow).filter(Boolean);build()}
 const bnum=r=>r.now.B.filter(Boolean).length;
 // Builds the shown list from all analysed stocks: watchlist pinned on top, then the ranked list; or the Near BUY list (2 of 3 Buy checks).
 // The three columns a stock must pass to appear under "All agree": Rules BUY, History BUY ON DIP, Experts BUY.
-const agree=r=>[r.dec==='BUY',hdec(r.h.hp||[]).label==='BUY ON DIP',!EXP[r.s]||EXP[r.s].r==='BUY'],acount=r=>agree(r).filter(Boolean).length;
+const agree=r=>[r.dec==='BUY',!EXP[r.s]||EXP[r.s].r==='BUY'],acount=r=>agree(r).filter(Boolean).length;
 function build(){const G=budget(),by=(a,b)=>b.score-a.score,inG=r=>!G||r.p<=G;CLOSE=false;
  if(SYM)rows=AR.filter(r=>r.s===SYM);
- else if(TAB==='all'){rows=AR.filter(r=>inG(r)&&acount(r)===3).sort(by);
+ else if(TAB==='all'){rows=AR.filter(r=>inG(r)&&acount(r)===2).sort(by);
   if(!rows.length){CLOSE=true;rows=AR.filter(r=>inG(r)&&acount(r)>0).sort((a,b)=>acount(b)-acount(a)||b.score-a.score).slice(0,TOP)}}
  else if(TAB==='near')rows=AR.filter(r=>bnum(r)===2&&(!G||r.p<=G)).sort(by).slice(0,TOP);
  else rows=AR.filter(r=>WL.has(r.s)).sort(by).concat(AR.filter(r=>!WL.has(r.s)&&(!G||r.p<=G)&&(!DEC||r.dec===DEC)).sort(by).slice(0,TOP));
@@ -182,7 +185,7 @@ function dstat(){const m=mkt(),live=demo===false,el=$('#dsx'),sd=new Date(SNAP_D
  el.className='ds'+(warn?' warn':'');el.innerHTML=t;$('#dsbar').className='dsbar'+(warn?' warn':'');$('#dsl').innerHTML=s}
 let DSK='',SYMK='';
 function plain(r){const B=r.now.B,S=r.now.S,hd=hdec(r.h.hp||[]).label,x=EXP[r.s],
- tr=B[0]?'In an uptrend':S[0]?'In a downtrend':'At its long-term trend line',dip=B[0]&&B[1]?' and has pulled back into the buy zone':'',
+ tr=B[0]?'In an uptrend':S[0]?'In a downtrend':'At its long-term trend line',dip=B[0]&&B[1]?' and is at a new 1-year high':'',
  vol=r.vr>=1.5?(r.green?'with strong buying volume':'with heavy selling volume'):'but trading volume is weak',
  end=r.dec==='BUY'?'All three buy checks agree.':r.dec==='SELL'?'All three weakness checks agree: avoid buying, and consider exiting if you own it.':B[0]&&B[1]?'Not a buy yet: wait for volume to confirm.':'No entry signal yet, so wait.',
  hx=hd==='BUY ON DIP'?' History flags a dip candidate.':hd==='AVOID'?' History looks weak.':'',ex=x?` Brokers: ${x.r} (${x.d}).`:'';
@@ -230,6 +233,8 @@ async function pool(a,n,fn){let i=0;await Promise.all(Array.from({length:n},asyn
 // values at the SEED_DATE close and are carried forward on the phone with each new PSX close (LDCP) and today's price.
 // [symbol, close, % from 200-EMA, RSI14, 20-day average volume, ATR14] at the 30 Nov 2026 close (FinHisaab)
 const SEED_DATE='2026-11-30';
+// Highest close of the 250 sessions to 30 Nov 2026 (FinHisaab), for the 1-year-high check. Rolled forward with each new close.
+const HC52={"ATRL":1243.81,"POL":769.91,"MEBL":599.61,"PIOC":421.37,"NICL":279.42,"KSBP":262.74,"AKBL":125.29,"NETSOL":146.05,"SYS":171.3,"MCB":447.08,"GLAXO":450.61,"HBL":363.83,"FATIMA":187.51,"NML":205.05,"PPL":281.52,"HCAR":285.08,"TGL":234.89,"EFERT":255.08,"MACFL":123.87,"NCPL":86.98,"SPEL":63.35,"NBP":286.42,"BAHL":201.35,"FCCL":63.61,"TRG":77.74,"NPL":98.91,"PAEL":63.04,"GCIL":39.5,"BOP":43.09,"TPLL":29.13,"HASCOL":24.73,"TPLP":15.76,"DNCC":39.79,"LUCK":512.7,"PIAHCLA":47.63,"TREET":36.17,"LOTCHEM":33.62,"PSO":503.21,"OGDC":348.72,"ENGROH":308.23,"LSEFSL":3.92,"WTL":2.05,"SAZEW":2455.81,"AICL":121.05,"THCCL":94.76,"BAFL":67.81,"MARI":740.97,"FFC":673.16,"NRL":676.02,"GHNI":1342.53,"TELE":13.06,"MDTL":9.6,"PASL":13.13,"HUBC":244.21,"DGKC":248.25,"MLCF":130.38,"AIRLINK":191.76,"ILP":108.67,"SSGC":42.45,"TPL":26.57,"UNITY":22.45,"PIBTL":22.59,"CNERGY":15.46,"GAL":657.04,"UBL":503.14,"FCEPL":157.56,"MTL":313.95,"CHCC":365.43,"BPL":120.8,"TPLT":47.83,"PTC":74.01,"DSIL":41.11,"KEL":9.42,"TISL":6.24,"KOSM":7.22,"ZUMA":39.59,"ITANZ":49.29,"SNGP":125.66,"SEARL":135.07,"PRL":108.81};
 const SEED=[["MARI",718.14,7.2298,66.09,2004876,15.3975],["FFC",575.19,5.0002,62.33,1179333,7.7396],["NRL",469.82,0.9564,41.93,1381969,17.9767],["PSO",358.51,-5.1511,48.5,2263935,6.9425],["OGDC",307.86,0.6818,43.75,2299866,4.2412],["ENGROH",297.02,11.9491,62.48,2949856,8.4749],["HUBC",210.53,0.0997,59.89,3169047,3.6611],["DGKC",201.57,-1.0498,54.71,3314643,4.8402],["MLCF",107.02,9.0261,65.6,12282701,2.8139],["SNGP",90.04,-10.9986,41.67,2834603,1.9981],["SEARL",80.96,-9.1928,58.2,1728346,1.8985],["PRL",79.48,20.5697,40.48,12362275,3.6069],["AICL",79.35,-8.9864,24.86,2259303,3.1796],["THCCL",75.59,5.8258,55.08,3911852,2.552],["BAFL",59.67,3.7607,54.97,2644223,1.0552],["FCCL",59.63,9.52,57.04,9411528,1.6194],["TRG",55.28,-6.7154,58.98,2318443,1.6069],["NPL",52.42,-13.6013,42.88,2510516,1.8729],["MACFL",50.3,-7.326,38.02,2820430,3.2181],["NCPL",49.58,-7.6262,42.19,4341231,1.7215],["SPEL",48.56,3.189,57.8,1753441,2.1403],["TPLT",46.9,72.9785,65.26,1435374,2.1025],["PTC",44.31,-19.4551,39.06,2601253,1.7818],["DSIL",40.87,127.0354,65.85,1516060,2.8417],["ZUMA",36.84,null,63.76,2905938,1.9743],["DNCC",35.09,69.0987,64.46,2673450,3.0403],["ITANZ",34.83,22.0585,47.64,1809015,1.3743],["PAEL",33.93,-17.1091,45.79,8101021,0.7681],["GCIL",32.96,0.4309,47.71,4023557,1.0961],["BOP",30.97,-4.5041,53.84,20906274,0.7255],["PIAHCLA",29.04,13.761,65.38,8855771,1.41],["TREET",28.55,12.1314,68.37,9536468,1.0819],["LOTCHEM",25.21,-4.0018,51.96,2870358,0.7051],["SSGC",24.95,-8.8751,61.72,9543023,0.8171],["TPL",24.92,40.0598,53.2,4043722,1.113],["CWHC",20.25,null,42.92,3657876,1.2908],["TPLL",19.63,-7.3209,66.68,15748882,1.3452],["HASCOL",16.47,-24.004,39.82,4502607,0.5239],["TPLP",13.68,14.4866,61.07,18814162,0.5879],["PIBTL",12.95,-15.8971,37.6,8903818,0.4221],["CNERGY",11.46,6.9988,41.6,36738127,0.437],["UNITY",8.21,-30.3948,48.14,8540317,0.4051],["TELE",7.44,-11.8348,52.36,4131181,0.3459],["MDTL",7.34,14.3089,47.53,12950912,0.4504],["PASL",6.96,101.1096,45,50457615,1.1611],["KEL",5.96,-10.745,43.59,17161591,0.1622],["TISL",5.76,null,57.63,46577941,0.3433],["KOSM",5.53,-3.4449,50.84,11568646,0.2528],["LSEFSL",3.24,28.3575,54.05,27301233,0.3799],["WTL",1.18,-7.6899,52.37,101189952,0.0914],["SAZEW",1421.16,-18.9665,38.29,229830,36.4186],["GHNI",1198.99,15.0063,54.48,133550,35.4269],["ATRL",913.9,-4.0695,28.2,408664,24.707],["POL",662.11,-2.3384,41.09,185187,7.0618],["MEBL",547.6,5.2381,49.21,699076,9.5408],["GAL",528.93,-0.9811,47.42,443610,15.0405],["UBL",424.43,-0.0325,47.5,1382430,8.4118],["LUCK",417.54,-3.35,44.92,1584184,9.9499],["MCB",403.27,2.4939,54.4,329010,5.9757],["GLAXO",331.43,-5.0683,51.59,148396,5.6508],["HBL",302.69,-0.0636,51.55,1607434,5.3181],["MTL",298.57,4.5408,56.4,221986,5.0339],["CHCC",288.88,-3.0405,49.03,200088,7.112],["PIOC",282,5.1878,68.88,191821,6.9096],["NICL",271.94,13.3034,46.55,391161,6.0535],["KSBP",225.79,4.7927,50.49,200173,10.0371],["EFERT",219.58,7.9091,66.03,2352549,4.5735],["PPL",218.65,-1.645,44.88,2672676,4.2823],["HCAR",204.08,-9.9889,48.72,266695,5.6891],["TGL",187.37,2.9426,66.72,251064,5.1115],["NBP",178.16,-7.2912,58.38,3585871,4.4939],["BAHL",166.43,-1.0415,56.94,469492,3.5516],["FCEPL",157.56,34.0392,77.99,728438,4.5636],["FATIMA",147.1,0.0664,54.52,1027700,4.2859],["NML",132.2,-7.5211,54.13,984417,3.5307],["AKBL",117.05,11.6423,56.32,1484221,2.9273],["NETSOL",114.13,-7.0244,36.81,277470,2.211],["SYS",111.75,-14.7735,46.34,1401964,2.9096],["BPL",111.02,123.9354,65.9,448584,9.385],["AIRLINK",110.08,-19.5167,37.72,726476,2.6574],["ILP",101.37,9.0489,52.97,499843,2.8539]];
 const SEEDM=Object.fromEntries(SEED.map(x=>[x[0],x])),QK='psxState1';
 let QS={},QV=null,QAT='',MODE='snap',MWDEAD=false,FOPEN=false;try{QS=JSON.parse(localStorage.getItem(QK)||'{}')}catch(e){}
@@ -259,11 +264,11 @@ function qrow(q){const sd=q&&SEEDM[q.s];if(!sd)return null;
  let st=QS[q.s];if(!st||st.v!==SEED_DATE)st=QS[q.s]=seedState(sd);if(!st)return null;
  const k=2/201,wil=(g,l,dd)=>[(g*13+Math.max(dd,0))/14,(l*13+Math.max(-dd,0))/14],prev=prevSession(q.date);
  if(q.ldcp&&prev>st.d){const[g,l]=wil(st.g,st.l,q.ldcp-st.c);st.g=g;st.l=l;st.e+=k*(q.ldcp-st.e);
-  if(st.lv&&st.lvd===prev)st.av+=(st.lv-st.av)/20;st.c=q.ldcp;st.d=prev}
+  if(st.lv&&st.lvd===prev)st.av+=(st.lv-st.av)/20;st.hc=Math.max(st.hc||HC52[q.s]||0,q.ldcp);st.c=q.ldcp;st.d=prev}
  let G=st.g,L=st.l,E=st.e;if(q.date>st.d){[G,L]=wil(st.g,st.l,q.p-st.c);E=st.e+k*(q.p-st.e);st.lv=q.v;st.lvd=q.date}
- const r=100-100/(1+G/(L||1e-9)),vf=dayFrac(q.date),vr=q.v/((st.av||1)*vf),green=q.o?q.p>q.o:q.ldcp?q.p>q.ldcp:false,now=rules(q.p,E,r,vr,green);
+ const r=100-100/(1+G/(L||1e-9)),vf=dayFrac(q.date),vr=q.v/((st.av||1)*vf),green=q.o?q.p>q.o:q.ldcp?q.p>q.ldcp:false,hc=st.hc||HC52[q.s]||q.hi52||0,now=rules(q.p,E,r,vr,green,hc);
  const hp=(HIST[q.s]||[null,null,null,null,null,null]).slice();if(q.y1!=null)hp[3]=q.y1;if(q.hi52)hp[4]=(q.p/q.hi52-1)*100;if(q.lo52)hp[5]=(q.p/q.lo52-1)*100;
- return{s:q.s,p:q.p,e:E,r,vr,vf,green,now,q,chg:q.ldcp?(q.p/q.ldcp-1)*100:null,dec:now.buy?'BUY':now.sell?'SELL':'WAIT',
+ return{s:q.s,p:q.p,e:E,r,vr,vf,hc,green,now,q,chg:q.ldcp?(q.p/q.ldcp-1)*100:null,dec:now.buy?'BUY':now.sell?'SELL':'WAIT',
   h:{n:0,win:null,avg:null,y1:hp[3],snap:true,quote:true,hp},score:now.B.filter(Boolean).length*30+Math.min(vr,3)*3+(q.p>E?3:0)}}
 async function quoteRun(force){
  const syms=SYM?[SYM]:[...new Set(SEED.map(x=>x[0]).concat([...WL]))];
@@ -300,14 +305,14 @@ function render(){
  dstat();
  const sk=allSyms.join();if(sk!==SYMK){SYMK=sk;$('#syms').innerHTML=allSyms.slice().sort().map(s=>`<option value="${s}">`).join('')}
  chips();const G=budget(),nn=AR.filter(r=>bnum(r)===2&&(!G||r.p<=G)).length;$('.tabs [data-t=near]').textContent=`Near BUY (${nn})`;
- const n3=AR.filter(r=>(!G||r.p<=G)&&acount(r)===3).length;$('.tabs [data-t=all]').textContent=`All agree (${n3})`;
+ const n3=AR.filter(r=>(!G||r.p<=G)&&acount(r)===2).length;$('.tabs [data-t=all]').textContent=`Buy signals (${n3})`;
  const msg=t=>`<p class="note" style="padding-top:16px">${t}</p>`;let h='';
  if(!rows.length&&(SYM||TAB!=='all'))h=msg(SYM?(demo!==false?`No data for ${SYM} in the saved copy. The app is not connected to PSX (tap the status line at the top for details), so only saved stocks can be searched.`:(MODE==='quote'&&QV&&QV[SYM]?`${SYM} is PKR ${f(QV[SYM].p)} on PSX (as of ${QV[SYM].at}). It is not one of the 81 stocks the app tracks, so it has no 200-EMA and RSI starting values for the 3-factor check yet.`:`No data for ${SYM} on PSX, or too little price history.`)):TAB==='near'?'No stock has exactly 2 of the 3 Buy checks within your price limit.':'No stocks match your price and decision filters. Remove a filter above, or raise the price limit.');
  else if(SYM)h=rows.map(card).join('');
- else if(TAB==='all'&&!CLOSE)h=`<div class="sh">✓ ALL THREE AGREE: RULES BUY · HISTORY BUY ON DIP · EXPERTS BUY OR NOT RATED</div>${btBox('all')}`+rows.map(card).join('');
+ else if(TAB==='all'&&!CLOSE)h=`<div class="sh">✓ BUY SIGNALS: RULES BUY · EXPERTS BUY OR NOT RATED</div>${btBox('all')}`+rows.map(card).join('');
  else if(TAB==='all'){const inG=r=>!G||r.p<=G,c=k=>AR.filter(r=>inG(r)&&agree(r)[k]).length;
-  h=`<div class="none"><b>No stock passes all three today.</b><br>Rules BUY: ${c(0)} stock${c(0)===1?'':'s'} · History BUY ON DIP: ${c(1)} · Experts BUY or not rated: ${c(2)}.<br><small>The list fills in by itself on any refresh when a stock passes all three.</small></div>${btBox('all')}`+
-   rows.map((r,i)=>(i===0||acount(rows[i-1])!==acount(r)?`<div class="sh">CLOSEST: ${acount(r)} OF 3 AGREE</div>`:'')+card(r,i)).join('')}
+  h=`<div class="none"><b>No stock has a BUY signal today.</b><br>Rules BUY: ${c(0)} stock${c(0)===1?'':'s'} · Experts BUY or not rated: ${c(1)}.<br><small>In the back-test about 5 signals a week came up across all stocks, so some days this list is empty. It fills in by itself on any refresh.</small></div>${btBox('all')}`+
+   rows.map((r,i)=>(i===0||acount(rows[i-1])!==acount(r)?`<div class="sh">CLOSEST: ${acount(r)} OF 2 AGREE</div>`:'')+card(r,i)).join('')}
  else if(TAB==='near')h=`<div class="sh">2 OF 3 BUY CHECKS PASS · ✗ SHOWS WHAT IS MISSING</div>`+rows.map(card).join('');
  else{const nw=rows.filter(r=>WL.has(r.s)).length,rest=rows.length-nw;
   if(nw)h+=`<div class="sh">★ YOUR WATCHLIST</div>`+rows.slice(0,nw).map(card).join('');
@@ -317,7 +322,7 @@ function hint(r){const B=r.now.B,S=r.now.S,m=[];
  if(r.dec==='SELL')return`Sell checks <b>${S.map(v=>v?'✓':'✗').join('')}</b> · all three weakness checks agree`;
  if(r.dec==='BUY')return`Buy checks <b>✓✓✓</b> · all three agree`;
  if(!B[0])m.push(`price ${f(Math.abs(r.p/r.e-1)*100,1)}% below 200-EMA`);
- if(!B[1])m.push(`RSI ${f(r.r,0)}, needs ${CFG.buy.lo}–${CFG.buy.hi}`);
+ if(!B[1])m.push(r.hc?`price ${f((1-r.p/r.hc)*100,1)}% below its 1-year high, needs within 2%`:'1-year high not known');
  if(!B[2])m.push(`volume ${f(r.vr,1)}×${r.green?'':' on a red day'}, needs ${CFG.buy.vol}× on a green day`);
  return`Buy checks <b>${B.map(v=>v?'✓':'✗').join('')}</b> · missing: ${m.join('; ')}`}
 function card(r,i){const d=hdec(r.h.hp||[]),x=EXP[r.s],on=WL.has(r.s),
@@ -326,7 +331,7 @@ function card(r,i){const d=hdec(r.h.hp||[]),x=EXP[r.s],on=WL.has(r.s),
  return`<div class="card"><div class="c1"><button class="star${on?' on':''}" onclick="star(${i})" aria-label="${on?'Remove '+r.s+' from':'Add '+r.s+' to'} watchlist">${on?'★':'☆'}</button>
  <button class="nm" onclick="show(${i})"><b>${r.s}</b> <span class="px">PKR ${f(r.p)}${amt}</span></button>${ch}</div>
  <div class="c2"><button class="b k-${r.dec}" onclick="show(${i})"><small>Rules</small>${r.dec}</button><button class="b k-${d.cls}" onclick="showH(${i})"><small>History</small>${d.label}</button><button class="b k-${x?x.r:'NONE'}" onclick="showE(${i})"><small>Experts</small>${x?x.r:'–'}</button><button class="b k-NEWS${newAnn(r)?' hot':''}" onclick="showN(${i})"><small>News</small>${newAnn(r)?newAnn(r)+' new':'View'}</button></div>
- <div class="hint">${TAB==='all'&&!SYM?(()=>{const a=agree(r);return`Agree: Rules <b>${a[0]?'✓':'✗'}</b> · History <b>${a[1]?'✓':'✗'}</b> · Experts <b>${!EXP[r.s]?'– (not rated)':a[2]?'✓':'✗'}</b>`})():hint(r)}</div></div>`}
+ <div class="hint">${TAB==='all'&&!SYM?(()=>{const a=agree(r);return`Rules <b>${a[0]?'✓':'✗'}</b> · Experts <b>${!EXP[r.s]?'– (not rated)':a[1]?'✓':'✗'}</b> · History (info only): ${hdec(r.h.hp||[]).label}</b>`})():hint(r)}</div></div>`}
 function chips(){const c=[],B=budget();if(B)c.push(['bd',`Price ≤ PKR ${B.toLocaleString()}`]);if(AMT)c.push(['am',`Amount PKR ${AMT.toLocaleString()}`]);if(DEC)c.push(['dc',`${DEC} only`]);if(TOP!==10)c.push(['tn',`Show ${TOP}`]);
  $('#chips').innerHTML=c.map(([k,t])=>`<button class="fchip" data-k="${k}" aria-label="Remove filter ${t}">${t}  ✕</button>`).join('');$('#chips').hidden=!c.length;$('#fb').textContent=c.length?`Filters (${c.length})`:'Filters'}
 const pc=v=>v==null?'–':(v>0?'+':'')+f(v,0)+'%';
@@ -340,7 +345,7 @@ function show(i){const r=rows[i],B=r.now.B,S=r.now.S,h=r.h;
  ${btBox('rules')}${planHtml(r)}<div class="sec"><h2>Inputs</h2><table><tr><td>Stock price${r.q?`<br><small>PSX, as of ${r.q.at}</small>`:''}</td><td class="r">${f(r.p)}</td></tr>${r.q?`<tr><td>Previous close (LDCP)</td><td class="r">${f(r.q.ldcp)}</td></tr><tr><td>Bid / Ask<br><small>best buyer / seller offer now</small></td><td class="r">${f(r.q.bid)} / ${f(r.q.ask)}</td></tr><tr><td>Volume today</td><td class="r">${r.q.v.toLocaleString()}</td></tr>`:''}<tr><td>200-EMA${r.q?' (estimated)':''}</td><td class="r">${f(r.e)}</td></tr><tr><td>Current RSI (14)${r.q?' (estimated)':''}</td><td class="r">${f(r.r)}</td></tr><tr><td>Volume ratio (today / 20-day avg)${r.vf&&r.vf<1?`<br><small>market ${Math.round(r.vf*100)}% through the day, so today's volume is compared with ${Math.round(r.vf*100)}% of a normal day</small>`:''}</td><td class="r">${f(r.vr)}</td></tr><tr><td>Day colour</td><td class="r">${r.green?'Green':'Red'}</td></tr></table></div>
  <div class="sec"><h2>Buy rules</h2><table><tr><th>Factor</th><th class="r">Result</th></tr>
  <tr><td>1 Trend: price above 200-EMA<br><small>${f(r.p)} vs ${f(r.e)}</small></td><td class="r">${yn(B[0])}</td></tr>
- <tr><td>2 Location: RSI ${CFG.buy.lo} to ${CFG.buy.hi}<br><small>RSI ${f(r.r)}</small></td><td class="r">${yn(B[1])}</td></tr>
+ <tr><td>2 Strength: within 2% of its 1-year high close<br><small>${f(r.p)} vs high ${f(r.hc)}${r.q?' (estimated)':''}</small></td><td class="r">${yn(B[1])}</td></tr>
  <tr><td>3 Fuel: volume ratio ≥ ${CFG.buy.vol} and green day<br><small>${f(r.vr)}, ${r.green?'green':'red'}</small></td><td class="r">${yn(B[2])}</td></tr>
  <tr class="fin"><td>Final decision</td><td class="r ${r.now.buy?'BUY':'WAIT'}">${r.now.buy?'BUY (Full Confluence)':'WAIT / AVOID'}</td></tr></table></div>
  <div class="sec"><h2>Sell rules</h2><table><tr><th>Factor</th><th class="r">Result</th></tr>

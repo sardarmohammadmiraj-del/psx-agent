@@ -23,3 +23,25 @@ Findings
 - Only "volume at least 1.5x on an up day" beat the average in every year, by about 1% over 10 days, before costs.
 - Expert ratings could not be tested (no record of past ratings).
 - Limits: one market, about 3 years, mostly rising; signals often cluster on the same days.
+
+## New Buy rule (v2.3)
+
+Built on Dec 2023 - Nov 2025 only, then checked on Dec 2025 - Nov 2026, which was not used to design it.
+Results are measured against the average of all stocks on the same day ("beat average"), so market swings cancel out.
+
+Rule: price above its 200-day EMA, close within 2% of its highest close of the past 250 sessions, and volume at
+least 1.5x the 20-day average on a green day (close above open).
+
+| | Design years: beat average, 10 days | Check year: beat average, 10 days | Check year: 20 days |
+|---|---|---|---|
+| Old 3-Factor Buy rule | -0.9% | -2.0% | -1.8% |
+| Volume up day only | +0.4% | +0.2% | +0.5% |
+| **New rule** | **+1.6%** (615 signals) | **+2.5%** (153 signals) | **+3.5%** |
+
+- Beat the same-day average in all 6 half-years from Dec 2023 to Nov 2026.
+- Whole period: +3.5% average after 10 days (56% went up) against +1.7% for any stock (51%); 765 signals.
+- Works across "within 0-3% of the high"; 2% is used because the live app estimates the 1-year high.
+- History BUY ON DIP never agreed with this rule, and the rule did best when History said AVOID, so History is now
+  information only. The Sell rule and four alternative Sell rules gave mixed results; Sell is unchanged and flagged.
+- The app's own code finds the same 1,767 signal days on this data as the back-test script.
+- Only 56% of signals went up: use a stop-loss and spread money. Costs (about 0.5%) are not included.
