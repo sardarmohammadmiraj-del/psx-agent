@@ -109,7 +109,8 @@ function analyze(x,bars){
  const c=b.map(z=>z.c),E=ema(c,200),R=rsi(c),n=c.length-1;
  const av=i=>{let s=0;for(let k=i-20;k<i;k++)s+=b[k].v;return s/20};
  const vr=i=>b[i].v/(av(i)||1);
- const now=rules(c[n],E[n],R[n],vr(n),c[n]>b[n].o);
+ const vf=x.v>0?dayFrac(ymd(new Date(Date.UTC(pkt().getFullYear(),pkt().getMonth(),pkt().getDate())))):1,vn=vr(n)/vf;
+ const now=rules(c[n],E[n],R[n],vn,c[n]>b[n].o);
  // backtest same BUY rules on this symbol's history
  const rets=[];for(let i=200;i<n-CFG.fwd;i++){
   if(rules(c[i],E[i],R[i],vr(i),c[i]>b[i].o).buy){rets.push(c[i+CFG.fwd]/c[i]-1);i+=CFG.fwd}}
@@ -117,8 +118,8 @@ function analyze(x,bars){
  const y1=(c[n]/c[Math.max(0,n-250)]-1)*100;
  const rt=k=>n>=k?(c[n]/c[n-k]-1)*100:null,w=c.slice(-250),hp=[rt(21),rt(63),rt(126),rt(250),(c[n]/Math.max(...w)-1)*100,(c[n]/Math.min(...w)-1)*100];
  const bn=now.B.filter(Boolean).length;
- const score=bn*30+Math.min(vr(n),3)*3+(rets.length>=3?win*.3+avg*2:0)+(y1>0?3:0);
- return{s:x.s,p:c[n],e:E[n],r:R[n],vr:vr(n),green:c[n]>b[n].o,now,chg:x.l>0?(x.c/x.l-1)*100:null,
+ const score=bn*30+Math.min(vn,3)*3+(rets.length>=3?win*.3+avg*2:0)+(y1>0?3:0);
+ return{s:x.s,p:c[n],e:E[n],r:R[n],vr:vn,vf,green:c[n]>b[n].o,now,chg:x.l>0?(x.c/x.l-1)*100:null,
   dec:now.buy?'BUY':now.sell?'SELL':'WAIT',h:{n:rets.length,win,avg,y1,hp},score}}
 
 // Saved FinHisaab snapshot, Fri 27 Nov 2026 close, stocks priced at or below PKR 100 (symbol, price, % from 200-EMA, RSI14, volume vs 1-month avg, open)
@@ -132,7 +133,7 @@ function snapNow(){allSyms=SNAP.filter(x=>x[2]!=null&&x[3]!=null).map(x=>x[0]);A
 const bnum=r=>r.now.B.filter(Boolean).length;
 // Builds the shown list from all analysed stocks: watchlist pinned on top, then the ranked list; or the Near BUY list (2 of 3 Buy checks).
 // The three columns a stock must pass to appear under "All agree": Rules BUY, History BUY ON DIP, Experts BUY.
-const agree=r=>[r.dec==='BUY',hdec(r.h.hp||[]).label==='BUY ON DIP',!!(EXP[r.s]&&EXP[r.s].r==='BUY')],acount=r=>agree(r).filter(Boolean).length;
+const agree=r=>[r.dec==='BUY',hdec(r.h.hp||[]).label==='BUY ON DIP',!EXP[r.s]||EXP[r.s].r==='BUY'],acount=r=>agree(r).filter(Boolean).length;
 function build(){const G=budget(),by=(a,b)=>b.score-a.score,inG=r=>!G||r.p<=G;CLOSE=false;
  if(SYM)rows=AR.filter(r=>r.s===SYM);
  else if(TAB==='all'){rows=AR.filter(r=>inG(r)&&acount(r)===3).sort(by);
@@ -148,6 +149,11 @@ function expCell(s){const x=EXP[s];return x?`<span class="chip ${x.r}" style="bo
 
 const SNAP_DATE='2026-11-27';
 function pkt(){return new Date(Date.now()+new Date().getTimezoneOffset()*60000+5*3600000)}
+// Share of today's trading session that has passed (PSX hours, PKT). 1 once the market has closed or for an older quote.
+// Never below 0.25, because volume is heavy in the first minutes and a tiny divisor would overstate it.
+function dayFrac(date){const d=pkt();if(date!==ymd(new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))))return 1;
+ const w=d.getDay(),m=d.getHours()*60+d.getMinutes(),S=w>=1&&w<=4?[[572,930]]:w===5?[[557,720],[855,990]]:[];if(!S.length)return 1;
+ const tot=S.reduce((t,[a,b])=>t+b-a,0),done=S.reduce((t,[a,b])=>t+Math.max(0,Math.min(m,b)-a),0);return done>=tot?1:Math.max(.25,done/tot)}
 function mkt(){const d=pkt(),w=d.getDay(),m=d.getHours()*60+d.getMinutes(),S=w>=1&&w<=4?[[572,930]]:w===5?[[557,720],[855,990]]:[],open=S.some(([a,b])=>m>=a&&m<b);
  let next='';if(!open){if(S.some(([a])=>m<a))next='today';else{const x=new Date(d);do{x.setDate(x.getDate()+1)}while(x.getDay()===0||x.getDay()===6);next=x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}}
  return{open,next}}
@@ -243,9 +249,9 @@ function qrow(q){const sd=q&&SEEDM[q.s];if(!sd)return null;
  if(q.ldcp&&prev>st.d){const[g,l]=wil(st.g,st.l,q.ldcp-st.c);st.g=g;st.l=l;st.e+=k*(q.ldcp-st.e);
   if(st.lv&&st.lvd===prev)st.av+=(st.lv-st.av)/20;st.c=q.ldcp;st.d=prev}
  let G=st.g,L=st.l,E=st.e;if(q.date>st.d){[G,L]=wil(st.g,st.l,q.p-st.c);E=st.e+k*(q.p-st.e);st.lv=q.v;st.lvd=q.date}
- const r=100-100/(1+G/(L||1e-9)),vr=q.v/(st.av||1),green=q.o?q.p>q.o:q.ldcp?q.p>q.ldcp:false,now=rules(q.p,E,r,vr,green);
+ const r=100-100/(1+G/(L||1e-9)),vf=dayFrac(q.date),vr=q.v/((st.av||1)*vf),green=q.o?q.p>q.o:q.ldcp?q.p>q.ldcp:false,now=rules(q.p,E,r,vr,green);
  const hp=(HIST[q.s]||[null,null,null,null,null,null]).slice();if(q.y1!=null)hp[3]=q.y1;if(q.hi52)hp[4]=(q.p/q.hi52-1)*100;if(q.lo52)hp[5]=(q.p/q.lo52-1)*100;
- return{s:q.s,p:q.p,e:E,r,vr,green,now,q,chg:q.ldcp?(q.p/q.ldcp-1)*100:null,dec:now.buy?'BUY':now.sell?'SELL':'WAIT',
+ return{s:q.s,p:q.p,e:E,r,vr,vf,green,now,q,chg:q.ldcp?(q.p/q.ldcp-1)*100:null,dec:now.buy?'BUY':now.sell?'SELL':'WAIT',
   h:{n:0,win:null,avg:null,y1:hp[3],snap:true,quote:true,hp},score:now.B.filter(Boolean).length*30+Math.min(vr,3)*3+(q.p>E?3:0)}}
 async function quoteRun(force){
  const syms=SYM?[SYM]:[...new Set(SEED.map(x=>x[0]).concat([...WL]))];
@@ -286,9 +292,9 @@ function render(){
  const msg=t=>`<p class="note" style="padding-top:16px">${t}</p>`;let h='';
  if(!rows.length&&(SYM||TAB!=='all'))h=msg(SYM?(demo!==false?`No data for ${SYM} in the saved copy. The app is not connected to PSX (tap the status line at the top for details), so only saved stocks can be searched.`:(MODE==='quote'&&QV&&QV[SYM]?`${SYM} is PKR ${f(QV[SYM].p)} on PSX (as of ${QV[SYM].at}). It is not one of the 81 stocks the app tracks, so it has no 200-EMA and RSI starting values for the 3-factor check yet.`:`No data for ${SYM} on PSX, or too little price history.`)):TAB==='near'?'No stock has exactly 2 of the 3 Buy checks within your price limit.':'No stocks match your price and decision filters. Remove a filter above, or raise the price limit.');
  else if(SYM)h=rows.map(card).join('');
- else if(TAB==='all'&&!CLOSE)h=`<div class="sh">✓ ALL THREE AGREE: RULES BUY · HISTORY BUY ON DIP · EXPERTS BUY</div>`+rows.map(card).join('');
+ else if(TAB==='all'&&!CLOSE)h=`<div class="sh">✓ ALL THREE AGREE: RULES BUY · HISTORY BUY ON DIP · EXPERTS BUY OR NOT RATED</div>`+rows.map(card).join('');
  else if(TAB==='all'){const inG=r=>!G||r.p<=G,c=k=>AR.filter(r=>inG(r)&&agree(r)[k]).length;
-  h=`<div class="none"><b>No stock passes all three today.</b><br>Rules BUY: ${c(0)} stock${c(0)===1?'':'s'} · History BUY ON DIP: ${c(1)} · Experts BUY: ${c(2)}.<br><small>The list fills in by itself on any refresh when a stock passes all three.</small></div>`+
+  h=`<div class="none"><b>No stock passes all three today.</b><br>Rules BUY: ${c(0)} stock${c(0)===1?'':'s'} · History BUY ON DIP: ${c(1)} · Experts BUY or not rated: ${c(2)}.<br><small>The list fills in by itself on any refresh when a stock passes all three.</small></div>`+
    rows.map((r,i)=>(i===0||acount(rows[i-1])!==acount(r)?`<div class="sh">CLOSEST: ${acount(r)} OF 3 AGREE</div>`:'')+card(r,i)).join('')}
  else if(TAB==='near')h=`<div class="sh">2 OF 3 BUY CHECKS PASS · ✗ SHOWS WHAT IS MISSING</div>`+rows.map(card).join('');
  else{const nw=rows.filter(r=>WL.has(r.s)).length,rest=rows.length-nw;
@@ -308,7 +314,7 @@ function card(r,i){const d=hdec(r.h.hp||[]),x=EXP[r.s],on=WL.has(r.s),
  return`<div class="card"><div class="c1"><button class="star${on?' on':''}" onclick="star(${i})" aria-label="${on?'Remove '+r.s+' from':'Add '+r.s+' to'} watchlist">${on?'★':'☆'}</button>
  <button class="nm" onclick="show(${i})"><b>${r.s}</b> <span class="px">PKR ${f(r.p)}${amt}</span></button>${ch}</div>
  <div class="c2"><button class="b k-${r.dec}" onclick="show(${i})"><small>Rules</small>${r.dec}</button><button class="b k-${d.cls}" onclick="showH(${i})"><small>History</small>${d.label}</button><button class="b k-${x?x.r:'NONE'}" onclick="showE(${i})"><small>Experts</small>${x?x.r:'–'}</button><button class="b k-NEWS${newAnn(r)?' hot':''}" onclick="showN(${i})"><small>News</small>${newAnn(r)?newAnn(r)+' new':'View'}</button></div>
- <div class="hint">${TAB==='all'&&!SYM?(()=>{const a=agree(r);return`Agree: Rules <b>${a[0]?'✓':'✗'}</b> · History <b>${a[1]?'✓':'✗'}</b> · Experts <b>${a[2]?'✓':'✗'}</b>`})():hint(r)}</div></div>`}
+ <div class="hint">${TAB==='all'&&!SYM?(()=>{const a=agree(r);return`Agree: Rules <b>${a[0]?'✓':'✗'}</b> · History <b>${a[1]?'✓':'✗'}</b> · Experts <b>${!EXP[r.s]?'– (not rated)':a[2]?'✓':'✗'}</b>`})():hint(r)}</div></div>`}
 function chips(){const c=[],B=budget();if(B)c.push(['bd',`Price ≤ PKR ${B.toLocaleString()}`]);if(AMT)c.push(['am',`Amount PKR ${AMT.toLocaleString()}`]);if(DEC)c.push(['dc',`${DEC} only`]);if(TOP!==10)c.push(['tn',`Show ${TOP}`]);
  $('#chips').innerHTML=c.map(([k,t])=>`<button class="fchip" data-k="${k}" aria-label="Remove filter ${t}">${t}  ✕</button>`).join('');$('#chips').hidden=!c.length;$('#fb').textContent=c.length?`Filters (${c.length})`:'Filters'}
 const pc=v=>v==null?'–':(v>0?'+':'')+f(v,0)+'%';
@@ -319,7 +325,7 @@ function hs(h){return h.snap?pf(h.hp):h.n<3?`Few past signals (${h.n})`:`${h.n} 
 const yn=v=>v?'<span class="yes">YES</span>':'<span class="no">NO</span>';
 function show(i){const r=rows[i],B=r.now.B,S=r.now.S,h=r.h;
  $('#sheet').dataset.s='';$('#sheet').innerHTML=`<div class="bar"><b style="font:700 18px Georgia,serif">${r.s}</b><button onclick="$('#sheet').style.display='none'">Close</button></div>
- ${planHtml(r)}<div class="sec"><h2>Inputs</h2><table><tr><td>Stock price${r.q?`<br><small>PSX, as of ${r.q.at}</small>`:''}</td><td class="r">${f(r.p)}</td></tr>${r.q?`<tr><td>Previous close (LDCP)</td><td class="r">${f(r.q.ldcp)}</td></tr><tr><td>Bid / Ask<br><small>best buyer / seller offer now</small></td><td class="r">${f(r.q.bid)} / ${f(r.q.ask)}</td></tr><tr><td>Volume today</td><td class="r">${r.q.v.toLocaleString()}</td></tr>`:''}<tr><td>200-EMA${r.q?' (estimated)':''}</td><td class="r">${f(r.e)}</td></tr><tr><td>Current RSI (14)${r.q?' (estimated)':''}</td><td class="r">${f(r.r)}</td></tr><tr><td>Volume ratio (today / 20-day avg)</td><td class="r">${f(r.vr)}</td></tr><tr><td>Day colour</td><td class="r">${r.green?'Green':'Red'}</td></tr></table></div>
+ ${planHtml(r)}<div class="sec"><h2>Inputs</h2><table><tr><td>Stock price${r.q?`<br><small>PSX, as of ${r.q.at}</small>`:''}</td><td class="r">${f(r.p)}</td></tr>${r.q?`<tr><td>Previous close (LDCP)</td><td class="r">${f(r.q.ldcp)}</td></tr><tr><td>Bid / Ask<br><small>best buyer / seller offer now</small></td><td class="r">${f(r.q.bid)} / ${f(r.q.ask)}</td></tr><tr><td>Volume today</td><td class="r">${r.q.v.toLocaleString()}</td></tr>`:''}<tr><td>200-EMA${r.q?' (estimated)':''}</td><td class="r">${f(r.e)}</td></tr><tr><td>Current RSI (14)${r.q?' (estimated)':''}</td><td class="r">${f(r.r)}</td></tr><tr><td>Volume ratio (today / 20-day avg)${r.vf&&r.vf<1?`<br><small>market ${Math.round(r.vf*100)}% through the day, so today's volume is compared with ${Math.round(r.vf*100)}% of a normal day</small>`:''}</td><td class="r">${f(r.vr)}</td></tr><tr><td>Day colour</td><td class="r">${r.green?'Green':'Red'}</td></tr></table></div>
  <div class="sec"><h2>Buy rules</h2><table><tr><th>Factor</th><th class="r">Result</th></tr>
  <tr><td>1 Trend: price above 200-EMA<br><small>${f(r.p)} vs ${f(r.e)}</small></td><td class="r">${yn(B[0])}</td></tr>
  <tr><td>2 Location: RSI ${CFG.buy.lo} to ${CFG.buy.hi}<br><small>RSI ${f(r.r)}</small></td><td class="r">${yn(B[1])}</td></tr>
