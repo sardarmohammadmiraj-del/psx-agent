@@ -45,3 +45,35 @@ least 1.5x the 20-day average on a green day (close above open).
   information only. The Sell rule and four alternative Sell rules gave mixed results; Sell is unchanged and flagged.
 - The app's own code finds the same 1,767 signal days on this data as the back-test script.
 - Only 56% of signals went up: use a stop-loss and spread money. Costs (about 0.5%) are not included.
+
+## v2.4: MACD check, stop-loss and information-only indicators
+
+Ideas from the user's indicator table and two technical-analysis documents were tested the same way (designed on
+Dec 2023 - Nov 2025, checked on Dec 2025 - Nov 2026, against the same-day average stock, 10 days):
+
+| Rule | Design | Check |
+|---|---|---|
+| **v2.3 + MACD line above signal line (now the Buy rule)** | **+1.9%** | **+3.1%** |
+| v2.3 | +1.7% | +2.5% |
+| Near 52-week high, top 12-week gainers | +2.0% | +1.1% |
+| Golden cross 50/200 | +1.8% | +2.1% (rare, under half went up) |
+| OBV at a new high with price | +0.6% | +0.6% |
+| RSI > 50 rising, MACD rising, above middle band | +0.6% | +0.7% |
+| RSI 30-45 rising | -0.2% | -0.2% |
+| Price > 50-EMA > 200-EMA (alone) | +0.1% | +0.1% |
+| Stochastic crossing up through 20 | -0.8% | -0.3% |
+| Bollinger lower band + green day | +1.0% | -1.0% |
+| Lower band + RSI < 25 | +1.6% | -0.6% |
+| RSI bullish divergence | +0.1% | -0.5% |
+| Bullish engulfing / hammer / Volume RSI | about 0 | about 0 |
+| v2.3 + "avoid RSI over 70" | +1.0% | -0.8% |
+
+Whole period for the new rule: 677 signals, +3.7% after 10 days (57% went up) against +1.7% for any stock.
+
+Stop-loss, v2.3 + MACD signals held up to 20 days (672 trades): no stop +6.3% average, worst 10% of trades -19.7%,
+89 losses over 10%. Trailing stop 2 x ATR14 below the highest close: +4.1%, worst 10% -12.5%, 47 losses over 10%.
+The app shows a stop 2 x ATR below today's price on every stock.
+
+Checks: the app's code finds the same 1,554 signal days as the back-test script. Starting values are exact at the
+2 Dec 2026 close; rolling them forward day by day with real quotes matched exact MACD, 50-EMA, Bollinger %B,
+Stochastic, ATR, RSI and 200-EMA values with no error over 8 sessions.
