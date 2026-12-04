@@ -122,3 +122,25 @@ In the app:
 - Otherwise P/E = today's price / earnings per share at 2 Dec 2026 (FinHisaab).
 - PSX's P/E method can differ a little from FinHisaab's.
 - Position size: risk about 1% of the amount entered if the 2 x ATR stop is hit, and put at most 10% in one stock.
+
+## v2.6: Stop-loss for the Value list
+
+The Value list was bought each month and held 3 months, at most 3 stocks per sector: 345 trades from Dec 2023 to
+Aug 2026. Each stop sells at the first close at or below the stop price.
+
+| Stop-loss | Avg 3-month gain | Worst 10% of trades | Losses over 15% | Sold early |
+|---|---|---|---|---|
+| None | +16.6% | -22.0% | 37 | 0% |
+| Trailing 2 x ATR (the Buy-signal stop) | +6.8% | -13.2% | 8 | 93% |
+| Trailing 10% | +10.3% | -13.1% | 6 | 82% |
+| Trailing 20% | +15.5% | -21.4% | 50 | 27% |
+| Fixed 2 x ATR below the buying price | +13.7% | -14.9% | 12 | 45% |
+| **Fixed 10% below the buying price (used)** | **+14.2%** | **-14.9%** | **11** | 36% |
+| Fixed 15% | +15.2% | -19.2% | 77 | 22% |
+| Fixed 20% | +15.5% | -24.0% | 55 | 14% |
+
+Fixed 10% by period: design +15.9% (no stop +19.6%), check +10.3% (no stop +9.7%).
+
+Trailing stops sell cheap stocks too early, because these stocks usually bounce around before they re-rate. A fixed 10%
+stop gives up about 2.4 points of the average gain and cuts losses of over 15% by about 70%. With 10% of your money in
+each stock, a 10% stop means each stock risks about 1% of your money.
