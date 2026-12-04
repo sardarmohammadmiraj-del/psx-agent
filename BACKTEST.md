@@ -77,3 +77,48 @@ The app shows a stop 2 x ATR below today's price on every stock.
 Checks: the app's code finds the same 1,554 signal days as the back-test script. Starting values are exact at the
 2 Dec 2026 close; rolling them forward day by day with real quotes matched exact MACD, 50-EMA, Bollinger %B,
 Stochastic, ATR, RSI and 200-EMA values with no error over 8 sessions.
+
+## v2.5: Value list (what to buy)
+
+The Buy signal says *when* a stock is breaking out. It does not say *which* stocks are worth owning. So v2.5 tests the
+stock-picking methods professional investors use. Each month-end from Dec 2023 to Oct 2026, about 67 liquid stocks
+(at least PKR 5m traded a day) were ranked and the top 20% bought. Each group was compared with buying all the stocks
+equally. Valuation history (daily P/E and P/B) came from FinHisaab.
+
+| Method (top 20%) | 1 month: design / check | 3 months: design / check |
+|---|---|---|
+| **Cheapest P/E** | **+1.7% / +1.5%** | **+6.7% / +6.0%** |
+| **Cheapest P/E, max 3 per sector (the Value list)** | **+1.1% / +1.1%** | **+5.1% / +5.1%** |
+| Cheapest price-to-book | +1.6% / +1.4% | +5.1% / +5.5% |
+| Momentum, 12 months less the last | +2.1% / -1.8% | +6.3% / -0.1% |
+| Momentum, 3 months | +2.6% / +0.6% | +3.3% / +1.6% |
+| Near the 1-year high | +0.1% / +0.0% | |
+| Low volatility | -0.3% / -0.4% | |
+| Last month's losers | -0.7% / -0.2% | |
+| Most traded | -0.5% / -1.2% | |
+| Cheap P/E + momentum | +1.9% / +0.1% | +5.4% / -1.1% |
+| Cheap P/E, only above the 200-EMA | +1.6% / +0.3% | +3.1% / +4.9% |
+
+Design = Dec 2023 - Nov 2025, check = Dec 2025 - Oct 2026. On a 3-month hold the Value list gained +16.7% against +11.6%
+for the average stock. From cheapest to dearest, the five P/E groups did +6.4%, -0.3%, -1.4%, -4.1% and -1.5% against
+the average over 3 months.
+
+The sector cap matters. Without it the list is mostly banks (AKBL, BOP, BAFL, NBP, BAHL), which led the 2024-25 rally.
+
+v2.4 Buy signals by P/E group, 10 days later: cheapest 40%: 62% went up, +2.3% against the average (n 269; check year
++5.6%). Middle 30%: 52%, +1.3%. Dearest 30%: 55%, +1.6%. Loss-making: 56%, +3.7%, with large swings. So the app lists
+Buy signals on cheap stocks first, but does not drop the others.
+
+Limits:
+- Stocks with a P/E under 2 drove much of the gain. Dropping them cut the 3-month edge to about +2%. Such low P/Es
+  often come from a one-off profit, so the app flags them for a manual check.
+- The test covers only 3 years, a period when cheap PSX stocks re-rated strongly.
+- It uses 81 stocks that are still listed today. Delisted companies are missing, which flatters the results.
+- It assumes FinHisaab's historical P/E only used profits already published at the time.
+- Cash dividends are not included. Cheap stocks usually pay more, so they probably did a little better than shown.
+
+In the app:
+- P/E comes from the PSX company page ("P/E Ratio (TTM)") when it is available.
+- Otherwise P/E = today's price / earnings per share at 2 Dec 2026 (FinHisaab).
+- PSX's P/E method can differ a little from FinHisaab's.
+- Position size: risk about 1% of the amount entered if the 2 x ATR stop is hit, and put at most 10% in one stock.
