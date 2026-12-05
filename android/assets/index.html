@@ -55,7 +55,9 @@ td.r{text-align:right;white-space:nowrap}
 .star{background:none;color:var(--mute);font-size:24px;line-height:1;min-width:44px;min-height:44px;padding:0;margin-left:-12px}.star.on{color:var(--gold)}
 .nm{flex:1;min-width:0;background:none;color:var(--ink);text-align:left;padding:4px 0;font-weight:400}.nm b{font-size:17px}
 .chg{font-weight:700;font-size:14px;text-align:right;white-space:nowrap}.chg.up{color:var(--buy)}.chg.dn{color:var(--sell)}.chg small{display:block;font-weight:400;font-size:10.5px;color:var(--mute)}
-.c2{display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr;gap:5px;margin-top:6px}.k-NEWS{background:#1d3a66;color:var(--ink);border:1px solid var(--gold)}
+.c2{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:5px;margin-top:6px}
+.hold{margin-top:7px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}.hrw{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12.5px;color:var(--ink);margin-bottom:5px}.b.hs2{min-height:0;padding:4px 8px;font-size:11.5px;white-space:nowrap}.hb{margin:0 6px 0 0;padding:3px 10px;font-size:12px;min-height:32px}.hbs{display:flex;margin-top:7px}
+#sheet input,#sheet select{max-width:180px;background:var(--navy);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px;font-size:14px}.k-NEWS{background:#1d3a66;color:var(--ink);border:1px solid var(--gold)}
 .ov .ovv{margin:12px 12px 4px;padding:10px;border-radius:10px;text-align:center;font:800 26px/1.1 'Segoe UI',Roboto,sans-serif;letter-spacing:1px}.ov .ovv small{display:block;font-size:11px;font-weight:600;letter-spacing:0;opacity:.8}.ovt{margin:6px 12px 10px;font-size:14px;line-height:1.4}.sum{margin:0;padding:10px 14px 10px 30px;font-size:13.5px;line-height:1.45}.sum li{margin-bottom:8px}.fold{border-top:1px solid var(--line)}.fold:first-of-type{border-top:0}.fold summary{padding:11px 12px;cursor:pointer;font-weight:700;font-size:13.5px;color:var(--gold)}
 .ind{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:5px;font-weight:800;font-size:12.5px}.ind.up{background:var(--buy);color:#05230f}.ind.dn{background:var(--sell);color:#fff}.ind.un{background:var(--gold);color:var(--navy)}.indr{display:block;color:var(--mute);font-size:12px;margin-top:3px;line-height:1.35}
 .ni{display:block;padding:10px 12px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.ni:first-of-type{border-top:0}.ni:active{background:var(--line)}.nt{display:block;font-size:14px;line-height:1.35}.nm2{display:block;color:var(--mute);font-size:12px;margin-top:3px}.tgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.tg{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--line);color:var(--gold)}.tg.rk{background:#5a1f1a;color:#ffb3aa}.nl{margin:0;padding:10px 12px;color:var(--mute);font-size:13px}
@@ -71,14 +73,13 @@ td.r{text-align:right;white-space:nowrap}
 <div id="fp" class="fp" hidden>
 <div class="bud"><label for="bd">Max share price (PKR)</label><input id="bd" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50"><button id="ba">Apply</button></div>
 <div class="bud"><label for="am">My total amount (PKR)</label><input id="am" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50000"></div>
-<div class="bud"><label for="dc">Decision</label><select id="dc"><option value="">All decisions</option><option value="BUY">BUY</option><option value="SELL">SELL</option><option value="WAIT">WAIT</option></select></div>
 <div class="bud"><label for="tn">Show how many</label><input id="tn" type="number" inputmode="numeric" min="1" max="100" value="10"></div>
 <div class="bud" id="srcrow"><label>Data source (web only)</label><button class="g" id="cfg">Set proxy</button></div>
 <div class="bud" style="justify-content:flex-end;border-bottom:0"><button id="fd">Done</button></div></div>
 <div id="chips" class="chips" hidden></div>
-<div class="tabs" role="tablist"><button class="on" data-t="value" role="tab">Value list</button><button data-t="all" role="tab">Buy signals</button><button data-t="top" role="tab">Top picks</button><button data-t="near" role="tab">Near BUY</button></div>
+<div class="tabs" role="tablist"><button class="on" data-t="value" role="tab">Value list</button><button data-t="all" role="tab">Buy signals</button><button data-t="mine" role="tab">My stocks</button></div>
 <div id="list"></div>
-<p class="note">How to use: 1) the Value list shows what to buy: profitable, cheap stocks by P/E, at most 3 per sector, held about 3 months and reviewed monthly. 2) Buy signals show when a stock is breaking out. A stock on both is the strongest case. 3) Use the stop-loss and risk about 1% of your money per stock. Lists are ranked by how many rules pass, volume and past results of the same rules. Tap ☆ to pin a stock to the top. Tap a stock or its Rules badge for the 3-factor results, History for the history-based proposal, Experts for the broker rating and its date, and News for announcements and news that can affect the price. Screening aid only, not investment advice. Back-tested on past prices: the Buy signal beat the average stock, but many signals still lost money, and the Sell signal is not reliable. Use a stop-loss.</p>
+<p class="note">How to use: 1) <b>Value list</b>: what to buy. Profitable, cheap stocks by P/E, at most 3 per sector. Hold about 3 months with a fixed stop-loss 10% below your buying price. 2) <b>Buy signals</b>: stocks breaking out today, for 10–20 day trades with a 2 × ATR stop. A stock on both lists is the strongest case. 3) <b>My stocks</b>: tap ☆ to add a stock, then “I bought this” to track your stop-loss and review date. Put no more than about 10% of your money in one stock and 30% in one sector. Tap a stock for the full check, and News to read results and announcements before buying. Screening aid only, not investment advice. Past results do not guarantee future results.</p>
 <div id="sheet"></div>
 <script>
 // ---------- Config (rules from the 3-Factor sheet) ----------
@@ -160,18 +161,17 @@ function snapNow(){allSyms=SNAP.filter(x=>x[2]!=null&&x[3]!=null).map(x=>x[0]);A
 const bnum=r=>r.now.B.filter(Boolean).length;
 // Builds the shown list from all analysed stocks: watchlist pinned on top, then the ranked list; or the Near BUY list (2 of 3 Buy checks).
 // The three columns a stock must pass to appear under "All agree": Rules BUY, History BUY ON DIP, Experts BUY.
-const agree=r=>[r.dec==='BUY',!EXP[r.s]||EXP[r.s].r==='BUY'],acount=r=>agree(r).filter(Boolean).length;
+const agree=r=>[r.dec==='BUY'],acount=r=>agree(r).filter(Boolean).length;
 function build(){const G=budget(),by=(a,b)=>b.score-a.score,inG=r=>!G||r.p<=G;CLOSE=false;
  if(!SYM&&AR.length>1){const x=valueRank(AR);VAL=x.V;VALN=x.N}
+ holdTrack();
  const vb=(a,b)=>(vOf(b).cheap40?1:0)-(vOf(a).cheap40?1:0)||by(a,b);
  if(SYM)rows=AR.filter(r=>r.s===SYM);
  else if(TAB==='value')rows=AR.filter(r=>vOf(r).on&&inG(r)).sort((a,b)=>vOf(a).pe-vOf(b).pe);
- else if(TAB==='all'){rows=AR.filter(r=>inG(r)&&acount(r)===2).sort(vb);
-  if(!rows.length){CLOSE=true;rows=AR.filter(r=>inG(r)&&acount(r)>0).sort((a,b)=>acount(b)-acount(a)||b.score-a.score).slice(0,TOP)}}
- else if(TAB==='near')rows=AR.filter(r=>bnum(r)===3&&(!G||r.p<=G)).sort(by).slice(0,TOP);
- else rows=AR.filter(r=>WL.has(r.s)).sort(by).concat(AR.filter(r=>!WL.has(r.s)&&(!G||r.p<=G)&&(!DEC||r.dec===DEC)).sort(by).slice(0,TOP));
+ else if(TAB==='all')rows=AR.filter(r=>inG(r)&&r.now.buy).sort(vb);
+ else{const al=r=>{const z=holdStatus(r);return z?(z.k==='SELL'?3:z.k==='WATCH'?2:1):0};rows=AR.filter(r=>WL.has(r.s)).sort((a,b)=>al(b)-al(a)||a.s.localeCompare(b.s))}
  render()}
-function star(i){const s=rows[i].s;WL.has(s)?WL.delete(s):WL.add(s);try{localStorage.setItem('psxWatch',JSON.stringify([...WL]))}catch(e){}build()}
+function star(i){const s=rows[i].s;if(WL.has(s)){if(HOLD[s]&&!confirm(`You saved a purchase of ${s}. Remove it from My stocks?`))return;WL.delete(s);delete HOLD[s]}else WL.add(s);saveHold();build()}
 
 // Latest public expert ratings found (Dec 2025 to ~May 2026). Buy includes Outperform and top-pick lists; none of the sources checked had a Sell.
 const EXP={"OGDC":{"r":"BUY","d":"~May 2026","t":409,"n":["E&P sector report (~May 2026): BUY, Jun-27 target PKR 409, named a top pick","picked by 11 of 15 brokerages (2026 outlook reports)","Arif Habib (Mar 2026): BUY, Dec-26 target PKR 347"]},"PPL":{"r":"BUY","d":"~May 2026","t":316,"n":["E&P sector report (~May 2026): BUY, Jun-27 target PKR 316, named a top pick","picked by 14 of 15 brokerages (2026 outlook reports)","Arif Habib (Mar 2026): BUY, Dec-26 target PKR 261"]},"PSO":{"r":"BUY","d":"2026 outlook","t":668,"n":["picked by 11 of 15 brokerages (2026 outlook reports), average target PKR 668 (shown by Ticker Analysts)","Arif Habib (Mar 2026): listed as a core holding"]},"MLCF":{"r":"BUY","d":"2026 outlook","t":158,"n":["picked by 11 of 15 brokerages (2026 outlook reports), average target PKR 158 (shown by Ticker Analysts)","IGI (Dec 2025): overweight on cement"]},"FFC":{"r":"BUY","d":"Mar 2026","t":692,"n":["Arif Habib (Mar 2026): BUY, Dec-26 target PKR 643","picked by 11 of 15 brokerages (2026 outlook reports), average target PKR 692 (shown by Ticker Analysts)"]},"FCCL":{"r":"BUY","d":"2026 outlook","t":null,"n":["picked by 10 of 15 brokerages (2026 outlook reports)"]},"LUCK":{"r":"BUY","d":"Mar 2026","t":620,"n":["Arif Habib (Mar 2026): BUY, Dec-26 target PKR 620","picked by 9 of 15 brokerages (2026 outlook reports)","IGI (Dec 2025): overweight on cement"]},"SAZEW":{"r":"BUY","d":"2026 outlook","t":null,"n":["picked by 8 of 15 brokerages (2026 outlook reports)"]},"MEBL":{"r":"BUY","d":"2026 outlook","t":null,"n":["picked by 8 of 15 brokerages (2026 outlook reports)"]},"ILP":{"r":"BUY","d":"2026 outlook","t":null,"n":["picked by 7 of 15 brokerages (2026 outlook reports)","Also a preferred pick of IGI (Dec 2025) and JS Global (Jan 2026)"]},"UBL":{"r":"BUY","d":"2026 outlook","t":null,"n":["picked by 7 of 15 brokerages (2026 outlook reports)","IGI (Dec 2025): overweight on banks; JS Global (Jan 2026): top pick"]},"HBL":{"r":"BUY","d":"2026 outlook","t":null,"n":["picked by 7 of 15 brokerages (2026 outlook reports)"]},"PTC":{"r":"BUY","d":"2026 outlook","t":null,"n":["Picked by 6 brokerages (Taurus, IIS, Topline, K-Trade, Arif Habib, Inter) in 2026 outlook reports"]},"HUBC":{"r":"BUY","d":"Mar 2026","t":230,"n":["Arif Habib (Mar 2026): Outperform (counted here as Buy), target PKR 230","Listed as a core holding"]},"NBP":{"r":"BUY","d":"Mar 2026","t":273,"n":["Arif Habib (Mar 2026): BUY, Dec-26 target PKR 273","IGI (Dec 2025): preferred bank"]},"ATRL":{"r":"BUY","d":"Mar 2026","t":null,"n":["Arif Habib (Mar 2026): listed among top picks / core holdings"]},"MARI":{"r":"HOLD","d":"~May 2026","t":714,"n":["E&P sector report (~May 2026): HOLD, Jun-27 target PKR 714 (about 14% total return)"]},"MCB":{"r":"BUY","d":"Dec 2025","t":null,"n":["IGI (Dec 2025): overweight on banks, preferred pick"]},"CHCC":{"r":"BUY","d":"Dec 2025","t":null,"n":["IGI (Dec 2025): overweight on cement, preferred pick"]},"AIRLINK":{"r":"BUY","d":"Dec 2025","t":null,"n":["IGI (Dec 2025): preferred pick"]},"GAL":{"r":"BUY","d":"Dec 2025","t":null,"n":["IGI (Dec 2025): preferred pick"]},"SYS":{"r":"BUY","d":"Jan 2026","t":null,"n":["JS Global (Jan 2026): preferred pick"]}};
@@ -240,6 +240,49 @@ function sizeHtml(r){const vs=vOf(r).on&&r.dec!=='BUY',sl=vs?vStop(r):stopOf(r);
  const risk=r.p-sl,byRisk=Math.floor(AMT*.01/risk),byCap=Math.floor(AMT*.1/r.p),n=Math.min(byRisk,byCap);
  return`<table><tr class="fin"><td>Shares to buy with PKR ${AMT.toLocaleString()}<br><small>${vs?'using the 10% Value-list stop: ':''}risk about 1% of your money if the stop is hit, and no more than 10% of it in one stock</small></td><td class="r">${n?n.toLocaleString():'0'}</td></tr>
  <tr><td>Cost / loss if the stop is hit</td><td class="r">PKR ${Math.round(n*r.p).toLocaleString()} / ${Math.round(n*risk).toLocaleString()}</td></tr></table>`}
+
+
+// ---------- My stocks: holdings saved on this phone only ----------
+// Value plan: fixed stop 10% below the buying price, review after 3 months. Signal plan: trailing 2 x ATR stop, review after 20 trading days.
+let HOLD={};try{HOLD=JSON.parse(localStorage.getItem('psxHold')||'{}')}catch(e){}
+const saveHold=()=>{try{localStorage.setItem('psxHold',JSON.stringify(HOLD));localStorage.setItem('psxWatch',JSON.stringify([...WL]))}catch(e){}};
+const daysSince=d=>Math.floor((pkt().setHours(0,0,0,0)-new Date(d+'T00:00:00').getTime())/864e5);
+function holdTrack(){let ch=false;for(const r of AR){const h=HOLD[r.s];if(!h||h.plan!=='signal'||!(r.ix&&r.ix.atr>0))continue;
+ const hi=Math.max(h.hi||h.p,r.p),stp=Math.max(h.stp||0,hi-2*r.ix.atr);if(hi!==h.hi||stp!==h.stp){h.hi=hi;h.stp=stp;ch=true}}if(ch)saveHold()}
+const holdStop=(h)=>h.plan==='signal'?(h.stp||h.p-2*(h.atr||0)):h.p*(1-CFG.value.stop);
+function holdStatus(r){const h=HOLD[r.s];if(!h)return null;const dd=daysSince(h.d),stop=holdStop(h),v=vOf(r);
+ if(r.p<=stop)return{k:'SELL',t:'STOP HIT: sell',w:`The price PKR ${f(r.p)} is at or below your stop-loss PKR ${f(stop)}. Sell to stop the loss growing.`};
+ if(h.plan==='signal'){if(dd>=28)return{k:'WATCH',t:'REVIEW: 20 trading days',w:'The tested holding time for a Buy-signal trade is over. Take the profit or sell.'};
+  return{k:'HOLD',t:'HOLD',w:`Trailing stop: it moves up as the price rises, never down. Review in ${28-dd} days.`}}
+ if(dd>=91)return v.on?{k:'WATCH',t:'REVIEW: still cheap',w:`3 months are up and it is still on the Value list. You can keep it for 3 more months with a new stop at PKR ${f(r.p*(1-CFG.value.stop))} (10% below today's price).`}
+  :{k:'WATCH',t:'REVIEW: sell and switch',w:'3 months are up and it is no longer on the Value list (it is not cheap any more). Sell it and buy a stock that is on the list now.'};
+ return{k:'HOLD',t:'HOLD',w:`Fixed stop. Review on ${new Date(new Date(h.d+'T00:00:00').getTime()+91*864e5).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} (${91-dd} days)${v.on?'':'. Note: it is no longer on the Value list; decide at the review'}.`}}
+const holdAlerts=()=>AR.filter(r=>{const z=holdStatus(r);return z&&z.k!=='HOLD'}).length;
+function holdHtml(r,i){const h=HOLD[r.s];
+ if(!h)return`<div class="hint">Watching. <button class="g hb" onclick="buyForm(${i})">I bought this</button></div>`;
+ const z=holdStatus(r),pl=(r.p/h.p-1)*100,dd=daysSince(h.d);
+ return`<div class="hold"><div class="hrw"><span>Bought PKR ${f(h.p)} on ${h.d}${h.n?` · ${(+h.n).toLocaleString()} shares`:''} · ${dd} day${dd===1?'':'s'}</span><span class="${pl>=0?'yes':'no'}">${pl>0?'+':''}${f(pl,1)}%${h.n?` (PKR ${Math.round((r.p-h.p)*h.n).toLocaleString()})`:''}</span></div>
+ <div class="hrw"><span>${h.plan==='signal'?'Buy-signal trade':'Value-list hold'} · stop-loss <b>PKR ${f(holdStop(h))}</b></span><span class="b k-${z.k==='HOLD'?'BUY':z.k} hs2">${z.t}</span></div>
+ <div class="hint">${z.w}</div><div class="hbs"><button class="g hb" onclick="buyForm(${i})">Edit</button><button class="g hb" onclick="sold(${i})">Sold / remove</button></div></div>`}
+function buyForm(i){const r=rows[i],h=HOLD[r.s]||{},v=vOf(r),plan=h.plan||(r.now.buy&&!v.on?'signal':'value');
+ const sz=AMT?Math.min(Math.floor(AMT*.01/(r.p*CFG.value.stop)),Math.floor(AMT*.1/r.p)):'';
+ $('#sheet').dataset.s='';$('#sheet').innerHTML=`<div class="bar"><b style="font:700 18px Georgia,serif">${r.s} · I bought this</b><button onclick="$('#sheet').style.display='none'">Close</button></div>
+ <div class="sec"><h2>Your purchase</h2><table>
+ <tr><td><label for="hp">Buying price (PKR)</label></td><td class="r"><input id="hp" type="number" inputmode="decimal" step="any" value="${h.p||f(r.p)}"></td></tr>
+ <tr><td><label for="hd">Date bought</label></td><td class="r"><input id="hd" type="date" value="${h.d||ymd(pkt())}"></td></tr>
+ <tr><td><label for="hn">Shares (optional)</label></td><td class="r"><input id="hn" type="number" inputmode="numeric" min="0" step="1" value="${h.n||sz}"></td></tr>
+ <tr><td><label for="hpl">Plan</label></td><td class="r"><select id="hpl"><option value="value"${plan==='value'?' selected':''}>Value list (3 months)</option><option value="signal"${plan==='signal'?' selected':''}>Buy signal (20 days)</option></select></td></tr></table>
+ <p style="margin:0;padding:8px 12px 10px;font-size:12.5px;color:var(--mute)">Value list plan: fixed stop 10% below your buying price, review after 3 months. Buy-signal plan: stop 2 × ATR below the highest price since you bought, review after 20 trading days. Saved only on this phone. ${v.on?`${r.s} is on the Value list, so the Value plan fits.`:r.now.buy?`${r.s} has a Buy signal today, so the Buy-signal plan fits.`:''}${sz?` For about 1% risk with PKR ${AMT.toLocaleString()}, buy up to ${sz.toLocaleString()} shares.`:''}</p>
+ <div style="display:flex;justify-content:flex-end;padding:0 12px 12px"><button id="hsv">Save</button></div></div>`;
+ $('#hsv').onclick=()=>{const p=parseFloat($('#hp').value),d=$('#hd').value,n=parseInt($('#hn').value,10)||0,pl=$('#hpl').value;
+  if(!(p>0)||!/^\d{4}-\d{2}-\d{2}$/.test(d)){alert('Enter the buying price and date.');return}
+  const atr=r.ix&&r.ix.atr>0?r.ix.atr:0,old=HOLD[r.s],same=old&&old.p===p&&old.d===d&&old.plan===pl;
+  HOLD[r.s]={p,d,n,plan:pl,atr,hi:same?Math.max(old.hi||p,p):p,stp:same&&old.stp?old.stp:(pl==='signal'&&atr?p-2*atr:0)};WL.add(r.s);saveHold();$('#sheet').style.display='none';build()};
+ $('#sheet').style.display='block';$('#sheet').scrollTop=0}
+function sold(i){const s=rows[i].s;if(!confirm(`Remove ${s} from My stocks?`))return;delete HOLD[s];WL.delete(s);saveHold();build()}
+function expertsHtml(r){const x=EXP[r.s];
+ return`<div class="sec"><h2>Broker view (information only)</h2><table>${x?`<tr><td>Rating<br><small>latest review found: ${x.d}</small></td><td class="r ${x.r}">${x.r}${x.t?`<br><small>target PKR ${x.t}</small>`:''}</td></tr>${x.n.map(l=>`<tr><td colspan="2"><small>${l}</small></td></tr>`).join('')}`:`<tr><td>No broker rating for ${r.s} was found in the sources checked.</td></tr>`}</table>
+ <p style="margin:0;padding:8px 12px 10px;font-size:12.5px;color:var(--mute)">Broker ratings could not be tested and are not updated by the app, so they do not change the lists. Check how old they are.</p></div>`}
 
 // ---------- Data ----------
 async function J(u,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error(r.status);return r}finally{clearTimeout(t)}}
@@ -370,22 +413,18 @@ async function run(force){
 function render(){
  dstat();
  const sk=allSyms.join();if(sk!==SYMK){SYMK=sk;$('#syms').innerHTML=allSyms.slice().sort().map(s=>`<option value="${s}">`).join('')}
- chips();const G=budget(),nn=AR.filter(r=>bnum(r)===3&&(!G||r.p<=G)).length;$('.tabs [data-t=near]').textContent=`Near BUY (${nn})`;
- const n3=AR.filter(r=>(!G||r.p<=G)&&acount(r)===2).length;$('.tabs [data-t=all]').textContent=`Buy signals (${n3})`;
+ chips();const G=budget(),na=holdAlerts();$('.tabs [data-t=mine]').textContent=`My stocks (${WL.size})${na?` ⚠${na}`:''}`;
+ const n3=AR.filter(r=>(!G||r.p<=G)&&r.now.buy).length;$('.tabs [data-t=all]').textContent=`Buy signals (${n3})`;
  const nv=AR.filter(r=>vOf(r).on&&(!G||r.p<=G)).length;$('.tabs [data-t=value]').textContent=`Value list (${nv})`;
  const msg=t=>`<p class="note" style="padding-top:16px">${t}</p>`;let h='';
  if(!rows.length&&TAB==='value'&&!SYM)h=`<div class="sh">VALUE LIST · CHEAPEST BY P/E · MAX 3 PER SECTOR</div>${btBox('value')}`+msg(VALN?'No Value-list stock is within your price limit. Raise or remove the price limit in Filters.':'P/E ratios are not available yet. Tap ↻ to refresh.');
+ else if(!rows.length&&TAB==='mine'&&!SYM)h=`<div class="none"><b>No stocks yet.</b><br>Tap ☆ next to any stock to add it here. Then tap “I bought this” and enter your buying price and date. The app then shows your stop-loss and tells you when to sell or review.</div>`;
  else if(!rows.length&&(SYM||TAB!=='all'))h=msg(SYM?(demo!==false?`No data for ${SYM} in the saved copy. The app is not connected to PSX (tap the status line at the top for details), so only saved stocks can be searched.`:(MODE==='quote'&&QV&&QV[SYM]?`${SYM} is PKR ${f(QV[SYM].p)} on PSX (as of ${QV[SYM].at}). It is not one of the 81 stocks the app tracks, so it has no 200-EMA and RSI starting values for the 3-factor check yet.`:`No data for ${SYM} on PSX, or too little price history.`)):TAB==='near'?'No stock has exactly 3 of the 4 Buy checks within your price limit.':'No stocks match your price and decision filters. Remove a filter above, or raise the price limit.');
  else if(SYM)h=rows.map(card).join('');
  else if(TAB==='value'){const nb=rows.filter(r=>r.dec==='BUY').length;h=`<div class="sh">VALUE LIST · CHEAPEST BY P/E · MAX 3 PER SECTOR</div>${btBox('value')}${nb?`<div class="sh">✓ ${nb} OF THESE ALSO HAVE A BUY SIGNAL TODAY</div>`:''}`+rows.map(card).join('')}
- else if(TAB==='all'&&!CLOSE)h=`<div class="sh">✓ BUY SIGNALS: RULES BUY · EXPERTS BUY OR NOT RATED</div>${btBox('all')}`+rows.map(card).join('');
- else if(TAB==='all'){const inG=r=>!G||r.p<=G,c=k=>AR.filter(r=>inG(r)&&agree(r)[k]).length;
-  h=`<div class="none"><b>No stock has a BUY signal today.</b><br>Rules BUY: ${c(0)} stock${c(0)===1?'':'s'} · Experts BUY or not rated: ${c(1)}.<br><small>In the back-test about 5 signals a week came up across all stocks, so some days this list is empty. It fills in by itself on any refresh.</small></div>${btBox('all')}`+
-   rows.map((r,i)=>(i===0||acount(rows[i-1])!==acount(r)?`<div class="sh">CLOSEST: ${acount(r)} OF 2 AGREE</div>`:'')+card(r,i)).join('')}
- else if(TAB==='near')h=`<div class="sh">3 OF 4 BUY CHECKS PASS · ✗ SHOWS WHAT IS MISSING</div>`+rows.map(card).join('');
- else{const nw=rows.filter(r=>WL.has(r.s)).length,rest=rows.length-nw;
-  if(nw)h+=`<div class="sh">★ YOUR WATCHLIST</div>`+rows.slice(0,nw).map(card).join('');
-  h+=rest?`<div class="sh">TOP ${rest} BY THE RULES</div>`+rows.slice(nw).map((r,j)=>card(r,j+nw)).join(''):msg('No other stocks match your price and decision filters.')}
+ else if(TAB==='all'&&rows.length)h=`<div class="sh">✓ BUY SIGNALS TODAY · 💰 = CHEAP BY P/E, LISTED FIRST</div>${btBox('all')}`+rows.map(card).join('');
+ else if(TAB==='all')h=`<div class="none"><b>No stock has a Buy signal today.</b><br><small>In the back-test about 5 signals a week came up across all stocks, so some days this list is empty. It fills in by itself on any refresh. Meanwhile, the Value list is the main place to look.</small></div>${btBox('all')}`;
+ else{const nh=rows.filter(r=>HOLD[r.s]).length;h=(nh?`<div class="sh">STOCKS YOU BOUGHT</div>`:'')+rows.map((r,k)=>(k===nh&&k<rows.length?'<div class="sh">WATCHING</div>':'')+card(r,k)).join('')}
  $('#list').innerHTML=h}
 // Suggested stop-loss: 2x ATR below today's price (back-test: a trailing 2x ATR stop halved the losses over 10%).
 const stopOf=r=>r.ix&&r.ix.atr>0?r.p-2*r.ix.atr:null;
@@ -402,9 +441,9 @@ function card(r,i){const d=hdec(r.h.hp||[]),x=EXP[r.s],on=WL.has(r.s),
  amt=AMT?(r.p<=AMT?` · ${Math.floor(AMT/r.p).toLocaleString()} shares`:' · too costly'):'';
  return`<div class="card"><div class="c1"><button class="star${on?' on':''}" onclick="star(${i})" aria-label="${on?'Remove '+r.s+' from':'Add '+r.s+' to'} watchlist">${on?'★':'☆'}</button>
  <button class="nm" onclick="show(${i})"><b>${r.s}</b> <span class="px">PKR ${f(r.p)}${amt}</span></button>${ch}</div>
- <div class="c2"><button class="b k-${r.dec}" onclick="show(${i})"><small>Rules</small>${r.dec}</button><button class="b k-${d.cls}" onclick="showH(${i})"><small>History</small>${d.label}</button><button class="b k-${x?x.r:'NONE'}" onclick="showE(${i})"><small>Experts</small>${x?x.r:'–'}</button><button class="b k-NEWS${newAnn(r)?' hot':''}" onclick="showN(${i})"><small>News</small>${newAnn(r)?newAnn(r)+' new':'View'}</button></div>
- <div class="hint">${TAB==='value'&&!SYM?valHint(r):TAB==='all'&&!SYM?(()=>{const a=agree(r),v=vOf(r);return`${v.cheap40?'💰 ':''}Rules <b>${a[0]?'✓':'✗'}</b> · Experts <b>${!EXP[r.s]?'– (not rated)':a[1]?'✓':'✗'}</b> · ${v.on?'<b>On the Value list</b>':v.cheap40?'Cheapest 40% by P/E':v.pe!=null?`P/E ${f(v.pe,1)}`:'no P/E'}`})():hint(r)}</div></div>`}
-function chips(){const c=[],B=budget();if(B)c.push(['bd',`Price ≤ PKR ${B.toLocaleString()}`]);if(AMT)c.push(['am',`Amount PKR ${AMT.toLocaleString()}`]);if(DEC)c.push(['dc',`${DEC} only`]);if(TOP!==10)c.push(['tn',`Show ${TOP}`]);
+ <div class="c2"><button class="b k-${r.now.buy?'BUY':'WAIT'}" onclick="show(${i})"><small>Buy signal</small>${r.now.buy?'YES':'No'}</button><button class="b k-${vOf(r).on?'BUY':vOf(r).cheap40?'WATCH':'WAIT'}" onclick="show(${i},'Value check')"><small>Value</small>${vOf(r).on?'ON LIST':vOf(r).pe!=null?'P/E '+f(vOf(r).pe,1):vOf(r).loss?'LOSS':'–'}</button><button class="b k-NEWS${newAnn(r)?' hot':''}" onclick="showN(${i})"><small>News</small>${newAnn(r)?newAnn(r)+' new':'View'}</button></div>
+ ${TAB==='mine'&&!SYM?holdHtml(r,i):`<div class="hint">${TAB==='value'&&!SYM?valHint(r):TAB==='all'&&!SYM?(()=>{const v=vOf(r);return`${v.cheap40?'💰 ':''}${hint(r)} · ${v.on?'<b>On the Value list</b>':v.cheap40?'Cheapest 40% by P/E':v.pe!=null?`P/E ${f(v.pe,1)}`:'no P/E'}`})():hint(r)}</div>`}</div>`}
+function chips(){const c=[],B=budget();if(B)c.push(['bd',`Price ≤ PKR ${B.toLocaleString()}`]);if(AMT)c.push(['am',`Amount PKR ${AMT.toLocaleString()}`]);if(TOP!==10)c.push(['tn',`Show ${TOP}`]);
  $('#chips').innerHTML=c.map(([k,t])=>`<button class="fchip" data-k="${k}" aria-label="Remove filter ${t}">${t}  ✕</button>`).join('');$('#chips').hidden=!c.length;$('#fb').textContent=c.length?`Filters (${c.length})`:'Filters'}
 const pc=v=>v==null?'–':(v>0?'+':'')+f(v,0)+'%';
 function pf(hp){return`6M ${pc(hp[2])} · 1Y ${pc(hp[3])}<small>3M ${pc(hp[1])} · 1M ${pc(hp[0])}</small>`}
@@ -426,7 +465,7 @@ function infoHtml(r){const x=r.ix||{},rsiZ=r.r>=70?'Above 70':r.r<30?'Below 30':
  ${row('Bollinger %B (20, 2)',x.pb==null?'–':f(x.pb,2),bb,'Tested: lower-band bounce was unreliable (worked one period, failed the next)')}
  ${row('Stochastic %K / %D (14, 3, 3)',x.k==null?'–':`${f(x.k,0)} / ${f(x.d,0)}`,st,'Tested: crossing up through 20 did worse than average')}
  </table><p style="margin:0;padding:8px 12px 10px;font-size:12.5px;color:var(--mute)">These do not change the decision. ${r.q?'Values are estimates carried forward from the 2 Dec close.':x.atrApprox?'ATR is approximated from closing prices.':'Values are from the saved 27 Nov data.'}</p></div>`}
-function show(i){const r=rows[i],B=r.now.B,S=r.now.S,h=r.h;
+function show(i,to){const r=rows[i],B=r.now.B,S=r.now.S,h=r.h;
  $('#sheet').dataset.s='';$('#sheet').innerHTML=`<div class="bar"><b style="font:700 18px Georgia,serif">${r.s}</b><button onclick="$('#sheet').style.display='none'">Close</button></div>
  ${btBox('rules')}${planHtml(r)}<div class="sec"><h2>Inputs</h2><table><tr><td>Stock price${r.q?`<br><small>PSX, as of ${r.q.at}</small>`:''}</td><td class="r">${f(r.p)}</td></tr>${r.q?`<tr><td>Previous close (LDCP)</td><td class="r">${f(r.q.ldcp)}</td></tr><tr><td>Bid / Ask<br><small>best buyer / seller offer now</small></td><td class="r">${f(r.q.bid)} / ${f(r.q.ask)}</td></tr><tr><td>Volume today</td><td class="r">${r.q.v.toLocaleString()}</td></tr>`:''}<tr><td>200-EMA${r.q?' (estimated)':''}</td><td class="r">${f(r.e)}</td></tr><tr><td>Current RSI (14)${r.q?' (estimated)':''}</td><td class="r">${f(r.r)}</td></tr><tr><td>Volume ratio (today / 20-day avg)${r.vf&&r.vf<1?`<br><small>market ${Math.round(r.vf*100)}% through the day, so today's volume is compared with ${Math.round(r.vf*100)}% of a normal day</small>`:''}</td><td class="r">${f(r.vr)}</td></tr><tr><td>Day colour</td><td class="r">${r.green?'Green':'Red'}</td></tr></table></div>
  <div class="sec"><h2>Buy rules</h2><table><tr><th>Factor</th><th class="r">Result</th></tr>
@@ -435,7 +474,7 @@ function show(i){const r=rows[i],B=r.now.B,S=r.now.S,h=r.h;
  <tr><td>3 Fuel: volume ratio ≥ ${CFG.buy.vol} and green day<br><small>${f(r.vr)}, ${r.green?'green':'red'}</small></td><td class="r">${yn(B[2])}</td></tr>
  <tr><td>4 Momentum: MACD line above its signal line<br><small>histogram ${r.ix&&r.ix.mh!=null?f(r.ix.mh,3):'not available'}${r.q?' (estimated)':''}</small></td><td class="r">${yn(B[3])}</td></tr>
  <tr class="fin"><td>Final decision</td><td class="r ${r.now.buy?'BUY':'WAIT'}">${r.now.buy?'BUY (all 4 checks)':'WAIT / AVOID'}</td></tr></table></div>
- ${valueHtml(r)}${riskHtml(r)}${infoHtml(r)}
+ ${valueHtml(r)}${riskHtml(r)}${expertsHtml(r)}${infoHtml(r)}
  <div class="sec"><h2>Sell rules</h2><table><tr><th>Factor</th><th class="r">Result</th></tr>
  <tr><td>1 Trend: price below 200-EMA<br><small>${f(r.p)} vs ${f(r.e)}</small></td><td class="r">${yn(S[0])}</td></tr>
  <tr><td>2 Location: RSI ${CFG.sell.lo} to ${CFG.sell.hi}<br><small>RSI ${f(r.r)}</small></td><td class="r">${yn(S[1])}</td></tr>
@@ -447,7 +486,7 @@ function show(i){const r=rows[i],B=r.now.B,S=r.now.S,h=r.h;
  <tr><td>Average return after ${CFG.fwd} days</td><td class="r">${h.avg==null?'–':f(h.avg,1)+'%'}</td></tr>
  <tr><td>Change over about 1 year</td><td class="r">${f(h.y1,1)}%</td></tr></table></div>
  <p class="note">${!h.snap&&h.n<3?'Too few past signals for the win rate to be reliable. ':''}Past results do not guarantee future results.</p>`;
- $('#sheet').style.display='block';$('#sheet').scrollTop=0}
+ $('#sheet').style.display='block';$('#sheet').scrollTop=0;if(to){const x=[...document.querySelectorAll('#sheet .sec')].find(e=>e.querySelector('h2')&&e.querySelector('h2').textContent.startsWith(to));if(x)x.scrollIntoView()}}
 
 function showE(i){const r=rows[i],x=EXP[r.s];
  $('#sheet').dataset.s='';$('#sheet').innerHTML=`<div class="bar"><b style="font:700 18px Georgia,serif">${r.s}</b><button onclick="$('#sheet').style.display='none'">Close</button></div>
@@ -494,7 +533,6 @@ function overall(r,D){const B=r.now.B,S=r.now.S,bn=B.filter(Boolean).length,sn=S
  const rp=r.dec==='BUY'?3:r.dec==='SELL'?-3:bn===3?1:sn===2?-1:0;
  rows.push(['Buy/Sell rules',rp,r.dec==='BUY'?'All four Buy checks pass':r.dec==='SELL'?'All three Sell checks pass':`Buy checks ${B.map(v=>v?'✓':'✗').join('')}, Sell checks ${S.map(v=>v?'✓':'✗').join('')}`]);
  const up=r.p>r.e;rows.push(['Long-term trend',up?1:-1,`Price ${f(r.p)} is ${up?'above':'below'} its 200-EMA ${f(r.e)}`]);
- const hd=hdec(r.h.hp||[]),hp={'BUY ON DIP':1,WATCH:.5,NEUTRAL:0,AVOID:-1}[hd.label];rows.push(['Price history',hp,`${hd.label}: 6 months ${pc((r.h.hp||[])[2])}, 1 year ${pc((r.h.hp||[])[3])}`]);
  const x=EXP[r.s];if(x){const old=brokerAge(x.d)>6,w=old?.5:1,v=(x.r==='BUY'?1:x.r==='SELL'?-1:0)*w;rows.push(['Broker rating',v,`${x.r} (${x.d})${old?', over 6 months old so half weight':''}`])}
  else rows.push(['Broker rating',0,'No broker rating found']);
  {const v=vOf(r);rows.push(['Value (P/E)',v.on?1:v.cheap40?.5:v.loss?-.5:0,v.pe!=null?`P/E ${f(v.pe,1)}, #${v.rank||'–'} cheapest of ${VALN}${v.on?', on the Value list':''}`:v.loss?'Loss-making, no P/E':'P/E not available'])}
@@ -505,8 +543,8 @@ function overall(r,D){const B=r.now.B,S=r.now.S,bn=B.filter(Boolean).length,sn=S
  const total=Math.round(rows.reduce((a,x)=>a+x[1],0)*10)/10;
  let v,why;
  if(r.dec==='SELL'||total<=-3){v='SELL';why=r.dec==='SELL'?'All three weakness checks agree. If you own it, consider reducing or exiting; do not buy now.':'Most checks point down. If you own it, consider reducing; do not buy now.'}
- else if(r.dec==='BUY'&&total>=3&&!risky.length){v='BUY';why='All three Buy rules agree and the other checks support it.'}
- else if(up&&total>=0){v='HOLD';why=`The long-term trend is up, so if you own it there is no reason to sell yet. It is not a new buy: ${bn===3?'other checks are not strong enough':`Buy checks are ${bn} of 3`}.`}
+ else if(r.dec==='BUY'&&total>=3&&!risky.length){v='BUY';why='All four Buy checks agree and the other checks support it.'}
+ else if(up&&total>=0){v='HOLD';why=`The long-term trend is up, so if you own it there is no reason to sell yet. It is not a new buy: ${bn===4?'other checks are not strong enough':`Buy checks are ${bn} of 4`}.`}
  else{v='WAIT';why=`No entry signal yet${up?'':' and the price is below its long-term trend'}. Wait for the Buy checks to line up.`}
  if(risky.length)why+=' Recent news has risk words: read it first.';
  return{v,why,rows,total}}
@@ -539,9 +577,9 @@ function toneReason(t){if(!t)return'';const parts=[`${t.P} positive, ${t.N} nega
 function summary(r,D,co,sec){const L=[],x=EXP[r.s],hd=hdec(r.h.hp||[]),sk=co[1];
  // 1) Price and signals: technical outlook from the rule checks
  const B=r.now.B,S=r.now.S,bn=B.filter(Boolean).length,sn=S.filter(Boolean).length,up=r.p>r.e,hp={'BUY ON DIP':1,WATCH:.5,NEUTRAL:0,AVOID:-1}[hd.label];
- const tech=(r.dec==='BUY'?3:r.dec==='SELL'?-3:bn===3?1:sn===2?-1:0)+(up?1:-1)+hp,ti=tech>=2?'Up':tech<=-2?'Down':'Unchanged';
+ const tech=(r.dec==='BUY'?3:r.dec==='SELL'?-3:bn===3?1:sn===2?-1:0)+(up?1:-1),ti=tech>=2?'Up':tech<=-2?'Down':'Unchanged';
  const rsiNote=r.r>=70?'RSI above 70 (strong momentum; in testing such stocks usually kept rising)':r.r<=30?'RSI below 30 (oversold, bounce possible)':`RSI ${f(r.r,0)}`;
- L.push(`<b>Price & signals:</b> PKR ${f(r.p)}${r.chg!=null?` (${r.chg>0?'+':''}${f(r.chg,1)}% ${r.chgOpen?'vs open':'today'})`:''}. Rules say <b>${r.dec}</b>${vOf(r).pe!=null?`, P/E ${f(vOf(r).pe,1)}${vOf(r).on?' (on the Value list)':''}`:''}, history says <b>${hd.label}</b>${x?`, brokers said <b>${x.r}</b> (${x.d})`:''}.<br>${indHtml(ti,`trend ${up?'above':'below'} 200-EMA, Buy checks ${bn}/4, Sell checks ${sn}/3, ${rsiNote}, volume ${f(r.vr,1)}× normal`)}`);
+ L.push(`<b>Price & signals:</b> PKR ${f(r.p)}${r.chg!=null?` (${r.chg>0?'+':''}${f(r.chg,1)}% ${r.chgOpen?'vs open':'today'})`:''}. Rules say <b>${r.dec}</b>${vOf(r).pe!=null?`, P/E ${f(vOf(r).pe,1)}${vOf(r).on?' (on the Value list)':''}`:''}${x?`, brokers said <b>${x.r}</b> (${x.d})`:''}.<br>${indHtml(ti,`trend ${up?'above':'below'} 200-EMA, Buy checks ${bn}/4, Sell checks ${sn}/3, ${rsiNote}, volume ${f(r.vr,1)}× normal`)}`);
  // 2) PSX announcements
  if(D.ann==null)L.push('<b>PSX announcements:</b> loading…');else if(!D.ann.length)L.push(`<b>PSX announcements:</b> none found.<br>${indHtml('Unchanged','no company events')}`);else{
   const res=D.ann.find(z=>/result/i.test(z.c+' '+z.t)),mt=D.ann.find(z=>/meeting|AGM|EOGM/i.test(z.c+' '+z.t)),pay=D.ann.find(z=>TAGS[1][1].test(z.t)&&within(z,60)),n30=D.ann.filter(z=>within(z,30)),t=tone(n30,30,sk);
@@ -618,7 +656,6 @@ const setSym=v=>{SYM=clean(v);$('#sy').value=SYM;$('#sc').hidden=!SYM;$('#st').t
 $('#sy').addEventListener('change',e=>{if(clean(e.target.value)!==SYM)setSym(e.target.value)});
 $('#sy').addEventListener('input',e=>{$('#sc').hidden=!e.target.value;if(!e.target.value&&SYM)setSym('')});
 $('#sc').onclick=()=>{$('#sy').blur();setSym('')};
-$('#dc').addEventListener('change',e=>{DEC=e.target.value;go()});
 const deb=(fn,ms)=>{let t;return e=>{clearTimeout(t);t=setTimeout(()=>fn(e),ms)}};
 $('#tn').addEventListener('input',deb(e=>{const v=parseInt(e.target.value,10);if(v>=1&&Math.min(v,100)!==TOP){TOP=Math.min(v,100);go()}},400));
 $('#tn').addEventListener('change',e=>{const v=parseInt(e.target.value,10);TOP=v>=1?Math.min(v,100):10;e.target.value=TOP;go()});

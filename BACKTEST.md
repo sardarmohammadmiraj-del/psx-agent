@@ -144,3 +144,24 @@ Fixed 10% by period: design +15.9% (no stop +19.6%), check +10.3% (no stop +9.7%
 Trailing stops sell cheap stocks too early, because these stocks usually bounce around before they re-rate. A fixed 10%
 stop gives up about 2.4 points of the average gain and cuts losses of over 15% by about 70%. With 10% of your money in
 each stock, a 10% stop means each stock risks about 1% of your money.
+
+## v2.7: Which tabs to keep
+
+Same 10-day test as the Buy signal (one signal per stock per month, compared with the same-day average stock):
+
+| Tab | Beat the average: design / check | Went up |
+|---|---|---|
+| Buy signal (4 of 4 checks) | +1.6% / +3.1% | 58% |
+| Near BUY (exactly 3 of 4) | +0.6% / +0.8% | 53% |
+| Top picks (top 10 by the app's score each day) | +0.1% / +0.2% | 50% |
+
+Near BUY and Top picks gave almost no edge, so they were removed. History's BUY ON DIP did worse than the average stock
+(v2.2), so the History button was removed. Broker ratings cannot be tested, so they moved into the stock's detail page
+as information only. The Buy signals tab now uses the tested rule alone, without the broker filter.
+
+The app now has three tabs:
+- **Value list**: what to buy.
+- **Buy signals**: breakouts, for 10-20 day trades.
+- **My stocks**: replaces the watchlist. It records the buying price and date, then shows the stop-loss, profit or
+  loss, and the review date. The Value plan uses a fixed 10% stop and reviews after 3 months. The Buy-signal plan uses a
+  2 x ATR trailing stop and reviews after 20 trading days.
