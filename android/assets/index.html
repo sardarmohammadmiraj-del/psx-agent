@@ -39,6 +39,7 @@ td.r{text-align:right;white-space:nowrap}
 .HOLD{color:var(--gold)}.mu{display:block;color:var(--mute);font-size:11px;margin-top:2px}
 [hidden]{display:none!important}
 .hrow,.hrow2{display:flex;align-items:center;gap:8px}.hrow h1{flex:1}.hrow2{margin-top:10px}
+#sheet details{margin:10px 14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}#sheet summary{padding:12px;font:700 15px Georgia,serif;color:var(--gold);cursor:pointer;background:var(--line)}.gt{padding:9px 12px;border-top:1px solid var(--line)}.gt b{color:var(--ink);font-size:14px}.gt p{margin:3px 0 0;color:var(--mute);font-size:13px;line-height:1.45}#sheet #hq{max-width:none;width:calc(100% - 28px);margin:12px 14px 0;box-sizing:border-box;padding:10px;font-size:15px;background:var(--navy);color:var(--ink);border:1px solid var(--line);border-radius:8px}
 .ic{background:transparent;color:var(--gold);border:1px solid var(--gold);font-size:20px;line-height:1;min-width:44px;min-height:40px;padding:0}
 .sbox{flex:1;position:relative;min-width:0}.sbox input{width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 40px 10px 12px;font-size:15px;min-height:44px}
 .x{position:absolute;right:2px;top:2px;bottom:2px;width:40px;background:none;color:var(--mute);font-size:16px;padding:0}
@@ -66,7 +67,7 @@ td.r{text-align:right;white-space:nowrap}
 .hint{margin-top:7px;color:var(--mute);font-size:12px;line-height:1.35}.hint b{color:var(--ink);letter-spacing:1px}
 .ds{margin:10px 14px 0;padding:8px 11px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;color:var(--mute);line-height:1.4}.ds.warn{border-color:var(--gold);color:var(--gold)}.ds b{color:var(--ink)}.ds.warn b{color:var(--gold)}.plain{grid-column:1/-1;color:var(--mute);font-size:12px;line-height:1.35;padding:0 0 4px}
 </style></head><body>
-<header><div class="hrow"><h1>PSX Agent</h1><button id="rf" class="ic" aria-label="Refresh now">↻</button></div>
+<header><div class="hrow"><h1>PSX Agent</h1><span style="display:flex;gap:8px"><button id="hl" class="ic" aria-label="Help: what the words mean">?</button><button id="rf" class="ic" aria-label="Refresh now">↻</button></span></div>
 <div class="hrow2"><div class="sbox"><input id="sy" type="text" list="syms" placeholder="Search symbol, e.g. OGDC" aria-label="Search symbol" autocomplete="off" autocapitalize="characters"><button id="sc" class="x" aria-label="Clear search" hidden>✕</button></div><datalist id="syms"></datalist><button class="g" id="fb">Filters</button></div>
 <button id="dsbar" class="dsbar" aria-expanded="false"><span id="dsl">Starting…</span><span id="st"></span></button></header>
 <div id="dsx" class="ds" hidden></div>
@@ -79,8 +80,83 @@ td.r{text-align:right;white-space:nowrap}
 <div id="chips" class="chips" hidden></div>
 <div class="tabs" role="tablist"><button class="on" data-t="value" role="tab">Value list</button><button data-t="all" role="tab">Buy signals</button><button data-t="mine" role="tab">My stocks</button></div>
 <div id="list"></div>
-<p class="note">How to use: 1) <b>Value list</b>: what to buy. Profitable, cheap stocks by P/E, at most 3 per sector. Hold about 3 months with a fixed stop-loss 10% below your buying price. 2) <b>Buy signals</b>: stocks breaking out today, for 10–20 day trades with a 2 × ATR stop. A stock on both lists is the strongest case. 3) <b>My stocks</b>: tap ☆ to add a stock, then “I bought this” to track your stop-loss and review date. Put no more than about 10% of your money in one stock and 30% in one sector. Tap a stock for the full check, and News to read results and announcements before buying. Screening aid only, not investment advice. Past results do not guarantee future results.</p>
+<p class="note">How to use: 1) <b>Value list</b>: what to buy. Profitable, cheap stocks by P/E, at most 3 per sector. Hold about 3 months with a fixed stop-loss 10% below your buying price. 2) <b>Buy signals</b>: stocks breaking out today, for 10–20 day trades with a 2 × ATR stop. A stock on both lists is the strongest case. 3) <b>My stocks</b>: tap ☆ to add a stock, then “I bought this” to track your stop-loss and review date. Put no more than about 10% of your money in one stock and 30% in one sector. Tap ? at the top for what each word means. Tap a stock for the full check, and News to read results and announcements before buying. Screening aid only, not investment advice. Past results do not guarantee future results.</p>
 <div id="sheet"></div>
+<template id="helpT">
+<details open><summary>How to use the app</summary>
+<div class="gt"><b>Value list</b><p>What to buy. Profitable, cheap stocks by P/E, at most 3 per sector. Hold about 3 months with a fixed stop-loss 10% below your buying price.</p></div>
+<div class="gt"><b>Buy signals</b><p>Stocks that started a strong upward move today, for trades of about 10–20 trading days with a 2 × ATR stop. A stock on both lists is the strongest case.</p></div>
+<div class="gt"><b>My stocks</b><p>Tap ☆ on a stock to add it, then “I bought this” to save your buying price and date. The app then shows your stop-loss, profit or loss, and when to review or sell.</p></div>
+</details>
+<details><summary>1. Basic market words</summary>
+<div class="gt"><b>PSX (Pakistan Stock Exchange)</b><p>The market where shares of Pakistani companies are bought and sold. The app reads its prices from the PSX website.</p></div>
+<div class="gt"><b>Share / Stock</b><p>A small piece of ownership in a company. Owning 100 shares of OGDC means you own a tiny part of OGDC.</p></div>
+<div class="gt"><b>Symbol</b><p>A short code for a company, e.g. OGDC = Oil &amp; Gas Development Company, PRL = Pakistan Refinery.</p></div>
+<div class="gt"><b>PKR price</b><p>What one share costs right now.</p></div>
+<div class="gt"><b>Open / High / Low / Close</b><p>Open is the first price of the day. High and Low are the highest and lowest of the day. Close is the last price of the day.</p></div>
+<div class="gt"><b>LDCP (Last Day Closing Price)</b><p>Yesterday's closing price. The app compares today's price with it to show “+2% today”.</p></div>
+<div class="gt"><b>Volume</b><p>How many shares changed hands today. High volume means many people are buying and selling.</p></div>
+<div class="gt"><b>Bid / Ask</b><p>Bid is the highest price a buyer is offering right now. Ask is the lowest price a seller will accept. You usually buy near the Ask and sell near the Bid.</p></div>
+<div class="gt"><b>Green day / Red day</b><p>Green: the price is above where it opened (or above yesterday's close). Red: below.</p></div>
+<div class="gt"><b>52-week range / 1-year high</b><p>The lowest and highest prices over the last year. “Near its 1-year high” means the price is close to the top of that range.</p></div>
+<div class="gt"><b>Trading day (session)</b><p>A day the market is open (Monday to Friday, not holidays). 10 trading days is about 2 weeks.</p></div>
+<div class="gt"><b>Sector</b><p>The type of business: banks, cement, refinery, oil &amp; gas and so on. Companies in the same sector often rise and fall together.</p></div>
+<div class="gt"><b>Dividend / payout</b><p>Cash a company pays its shareholders from its profit.</p></div>
+</details>
+<details><summary>2. Value list words (what to buy)</summary>
+<div class="gt"><b>Profitable / Loss-making</b><p>Profitable: the company earned more than it spent over the last year. Loss-making: it lost money. Loss-making stocks are never on the Value list.</p></div>
+<div class="gt"><b>EPS (Earnings Per Share)</b><p>The company's yearly profit divided by its number of shares. Example: profit PKR 1,000 crore and 100 crore shares gives an EPS of PKR 10.</p></div>
+<div class="gt"><b>P/E ratio (Price-to-Earnings)</b><p>Share price divided by EPS: how many rupees you pay for each 1 rupee of yearly profit. Example: price 50, EPS 10, so P/E = 5. Low P/E means cheap and high P/E means expensive. In our test, cheap stocks did best.</p></div>
+<div class="gt"><b>TTM (Trailing Twelve Months)</b><p>“The last 12 months.” P/E (TTM) uses the profit of the most recent 12 months.</p></div>
+<div class="gt"><b>(est.) / Estimated</b><p>A number the app worked out itself instead of reading it from PSX. For P/E: today's price ÷ the earnings known at 2 Dec. For the 200-EMA, RSI and others: saved starting values updated with each day's price. Very close to the exact value.</p></div>
+<div class="gt"><b>Cheapness rank</b><p>The stock's position when all profitable, liquid stocks are sorted from cheapest P/E to most expensive. #1 is the cheapest.</p></div>
+<div class="gt"><b>Cheapest 20% / 40%</b><p>Line up all the stocks by P/E. The cheapest 20% is the first fifth of that line. Cheap stocks with a Buy signal are marked 💰.</p></div>
+<div class="gt"><b>Average trading value (liquidity)</b><p>How many rupees' worth of the stock trade each day on average. The Value list needs at least PKR 5 million a day. Below that a stock is “too thin”: hard to buy or sell without moving the price.</p></div>
+<div class="gt"><b>Max 3 per sector</b><p>The Value list allows at most 3 stocks from one sector, so your money does not all end up in one type of business.</p></div>
+<div class="gt"><b>Diversification (spreading your money)</b><p>Not putting everything in one stock or sector. If one goes bad, the others can hold you up. Keep about 10% of your money per stock and at most about 30% per sector.</p></div>
+<div class="gt"><b>Value trap / one-off profit</b><p>A stock that looks cheap for a bad reason. For example, profit was boosted once by selling land, so the P/E looks tiny but the profit will not repeat. That is why the app warns when P/E is under 2. Read the latest results in News before buying.</p></div>
+</details>
+<details><summary>3. Buy signal words (when to buy)</summary>
+<div class="gt"><b>Buy signal</b><p>A stock passes all 4 checks today: trend, strength, fuel and momentum. It suggests a strong upward move has started.</p></div>
+<div class="gt"><b>Moving average / EMA</b><p>A moving average is the average price over a number of days, which smooths out daily ups and downs so you can see the direction. An EMA (Exponential Moving Average) gives more weight to recent days, so it reacts faster.</p></div>
+<div class="gt"><b>200-EMA (check 1: Trend)</b><p>The average price over about the last 200 trading days (roughly 10 months). Price above it means a long-term uptrend. Below it means a downtrend.</p></div>
+<div class="gt"><b>Within 2% of the 1-year high (check 2: Strength)</b><p>The price is almost at its best level of the past year, which shows strength.</p></div>
+<div class="gt"><b>Volume ratio (check 3: Fuel)</b><p>Today's volume divided by the normal daily volume (20-day average). 1.5× means 50% more trading than usual. With a green day, it shows strong buying. During market hours, today's volume so far is compared with the same share of a normal day.</p></div>
+<div class="gt"><b>MACD and signal line (check 4: Momentum)</b><p>MACD compares a fast average (12 days) with a slow one (26 days). The signal line is a smoothed MACD. MACD above its signal line means upward speed is increasing. The histogram (MACD minus signal) is positive then.</p></div>
+<div class="gt"><b>Sell rules</b><p>Checks for weakness: price below the 200-EMA, RSI 55–70, and high volume on a red day. Shown for information only. Not reliable: in testing they did not predict falls.</p></div>
+</details>
+<details><summary>4. Risk words (protecting your money)</summary>
+<div class="gt"><b>Stop-loss</b><p>A price you decide in advance. If the stock falls to it, you sell, so a small loss cannot become a big one.</p></div>
+<div class="gt"><b>Fixed stop (Value list)</b><p>Set once at 10% below your buying price and never moved. Example: bought at PKR 300, so the stop is PKR 270.</p></div>
+<div class="gt"><b>Trailing stop (Buy signal)</b><p>A stop that rises as the price rises but never falls. Example: bought at 100 with the stop at 94. The price rises to 120, so the stop rises to 114. If the price drops back to 114, you sell with a profit.</p></div>
+<div class="gt"><b>ATR (Average True Range)</b><p>How much the price normally moves in a day, on average over 14 days. ATR PKR 4 means the stock typically swings about PKR 4 a day.</p></div>
+<div class="gt"><b>2 × ATR</b><p>Twice the normal daily move. The Buy-signal stop sits this far below the price so normal daily wobbles do not trigger it.</p></div>
+<div class="gt"><b>Position size / 1% risk</b><p>How many shares to buy so that if the stop is hit you lose only about 1% of your total money. Example: PKR 100,000 total and a 10% stop: buy about PKR 10,000 of the stock and risk about PKR 1,000. Enter “My total amount” in Filters to see the share count.</p></div>
+<div class="gt"><b>Review date</b><p>When to check a stock you own again: after 3 months for a Value list stock, after 20 trading days for a Buy-signal trade.</p></div>
+<div class="gt"><b>HOLD / REVIEW / STOP HIT</b><p>Status in My stocks. HOLD: keep it. REVIEW: time to decide whether to keep it or switch to another stock. STOP HIT: sell.</p></div>
+</details>
+<details><summary>5. Extra indicators (information only)</summary>
+<div class="gt"><b>RSI (Relative Strength Index)</b><p>A score from 0 to 100 showing how strongly a stock has been rising or falling over the last 14 days. Above 70 is “strong” (often called overbought), below 30 is “weak” (oversold). In our test, stocks above 70 usually kept rising, so a high RSI is not a reason to avoid a stock.</p></div>
+<div class="gt"><b>50-EMA / EMA alignment</b><p>The average over about 50 days (2½ months). Golden: price above the 50-EMA, which is above the 200-EMA, so everything points up. Bearish: the opposite. Tested alone, it gave no advantage.</p></div>
+<div class="gt"><b>Bollinger Bands / %B</b><p>A band around the 20-day average price, wide when prices are jumpy and narrow when calm. %B = 0 means the price is at the bottom edge, 1 means the top edge. Buying at the bottom edge was unreliable in our test.</p></div>
+<div class="gt"><b>Stochastic %K / %D</b><p>Where today's price sits within the last 14 days' range: 0 = at the low, 100 = at the high. %D is a smoothed %K. In our test, buying when it crossed up through 20 did worse than average.</p></div>
+</details>
+<details><summary>6. Testing words (how we know what works)</summary>
+<div class="gt"><b>Back-test</b><p>Trying a rule on past prices to see what would have happened if you had followed it, like testing a recipe before cooking for guests.</p></div>
+<div class="gt"><b>Design period / Check period</b><p>Design is the first 2 years, where a rule is found. Check is the last year, kept aside as a surprise exam. A rule is trusted only if it passes both.</p></div>
+<div class="gt"><b>Beat the average (excess return)</b><p>How much better the chosen stocks did than buying all stocks equally. +5% means 5% more than the average stock.</p></div>
+<div class="gt"><b>“Went up X%” (win rate)</b><p>Out of all the times a rule picked a stock, how often the price was higher afterwards. 50% is coin-flip level.</p></div>
+<div class="gt"><b>Momentum</b><p>Buying what has been rising lately. It worked for a while and then failed in the check year, so the app does not use it to pick stocks.</p></div>
+<div class="gt"><b>Low volatility</b><p>Stocks whose prices swing very little. Tested, with no advantage.</p></div>
+</details>
+<details><summary>7. Other screens</summary>
+<div class="gt"><b>Broker rating / Target price</b><p>A brokerage firm's opinion (BUY / HOLD / SELL) and the price it expects the stock to reach. Background only: it cannot be tested, and the ratings in the app are 6–12 months old.</p></div>
+<div class="gt"><b>Announcements</b><p>Official company notices on PSX, such as financial results, board meetings and dividends. Read the latest results before buying a Value list stock.</p></div>
+<div class="gt"><b>News tone (Up / Down / Unchanged)</b><p>The app reads headlines for words that usually move prices (“profit rises”, “loss”, “default”) and sums them up. It reads headlines only, not full articles, so treat it as a rough hint.</p></div>
+<div class="gt"><b>Saved copy / Live</b><p>Live: prices come from PSX right now. Saved copy: the app could not reach PSX and shows prices saved on 27 Nov. The status line at the top tells you which.</p></div>
+</details>
+</template>
+
 <script>
 // ---------- Config (rules from the 3-Factor sheet) ----------
 // Sheet fixes applied: RSI is read from the RSI cell, volume ratio from the volume cell,
@@ -661,6 +737,11 @@ $('#tn').addEventListener('input',deb(e=>{const v=parseInt(e.target.value,10);if
 $('#tn').addEventListener('change',e=>{const v=parseInt(e.target.value,10);TOP=v>=1?Math.min(v,100):10;e.target.value=TOP;go()});
 $('#am').addEventListener('input',deb(e=>{const v=parseFloat(e.target.value);AMT=v>0?v:0;render()},250));
 $('#rf').onclick=()=>run('manual');
+// Help: plain-English glossary of every term in the app, with a search box.
+$('#hl').onclick=()=>{const sh=$('#sheet');sh.dataset.s='';sh.innerHTML=`<div class="bar"><b style="font:700 18px Georgia,serif">Help · what the words mean</b><button onclick="$('#sheet').style.display='none'">Close</button></div><input id="hq" type="search" placeholder="Find a word, e.g. P/E or stop-loss" aria-label="Find a word">`;
+ sh.appendChild($('#helpT').content.cloneNode(true));sh.insertAdjacentHTML('beforeend','<p class="note">Screening aid only, not investment advice. Past results do not guarantee future results.</p>');
+ $('#hq').oninput=e=>{const q=e.target.value.trim().toLowerCase();sh.querySelectorAll('details').forEach(d=>{let any=false;d.querySelectorAll('.gt').forEach(g=>{const m=!q||g.textContent.toLowerCase().includes(q);g.hidden=!m;any=any||m});d.hidden=!any;if(q)d.open=any})};
+ sh.style.display='block';sh.scrollTop=0};
 $('#cfg').onclick=()=>{const v=prompt('PSX base URL or your proxy (must mirror dps.psx.com.pk paths). Leave empty to reset.',CFG.base);
  if(v===null)return;try{v?localStorage.setItem('psxBase',v.replace(/\/$/,'')):localStorage.removeItem('psxBase')}catch(e){alert('Could not save the proxy on this browser.')}location.reload()};
 setInterval(()=>{if(document.hidden)return;dstat();if(busy||!nextAt)return;const s=Math.max(0,Math.round((nextAt-Date.now())/1000));
