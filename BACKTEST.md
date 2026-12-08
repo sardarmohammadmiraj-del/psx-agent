@@ -165,3 +165,24 @@ The app now has three tabs:
 - **My stocks**: replaces the watchlist. It records the buying price and date, then shows the stop-loss, profit or
   loss, and the review date. The Value plan uses a fixed 10% stop and reviews after 3 months. The Buy-signal plan uses a
   2 x ATR trailing stop and reviews after 20 trading days.
+
+## v2.9: spec criteria (quality, Shariah, portfolio rules)
+
+Evaluated the "PSX Equity Candidate Screening System" spec on the same data (monthly pick, 3-month hold, excess over the
+equal-weight average; design Dec 2023–Nov 2025, check Dec 2025–Nov 2026).
+
+| Rule | Design | Check | Whole period | Avg picks |
+|---|---|---|---|---|
+| Value list (v2.5–v2.8) | +5.08% | +5.14% | +5.10% | 10.5 |
+| Spec weighted scorecard (fin 25, val 15, tech 25, liq 10) | +2.13% | −3.39% | | |
+| Spec technical part alone | +0.36% | −2.67% | | |
+| **Value list + ROE ≥ 10% (adopted)** | **+6.49%** | **+6.51%** | **+6.50%** (avg gain +18.1% vs +11.6%) | 8.0 |
+| Value list + ROE ≥ 10%, Shariah-compliant only | +5.34% | +13.17% | +7.47% | 5.9 |
+| ROE ≥ 5% / 15% / 20% | +5.65 / +8.39 / +6.35 | +5.37 / +6.81 / +14.50 | | 9.5 / 6.2 / 4.2 |
+
+ROE in the test = (P/B)/(P/E) from weekly FinHisaab valuations; the app uses ROE from each company's latest yearly
+accounts (FinHisaab, 8 Dec 2026). Shariah status could only be tested as it is today (52 of 81 stocks compliant).
+The technical score and numeric sector/governance scores were not adopted. Added instead: ROE ≥ 10% filter (missing = not
+rated, never a pass), Shariah switch (on by default), dividend yield as information, a pass/fail checklist with a manual
+governance tick, portfolio limits (cash reserve, % per stock and sector, fees), a fewer-than-8-holdings warning, an
+averaging-down reminder, and data dates with a warning after 120 days.

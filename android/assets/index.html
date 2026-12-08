@@ -74,17 +74,20 @@ td.r{text-align:right;white-space:nowrap}
 <div id="fp" class="fp" hidden>
 <div class="bud"><label for="bd">Max share price (PKR)</label><input id="bd" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50"><button id="ba">Apply</button></div>
 <div class="bud"><label for="am">My total amount (PKR)</label><input id="am" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50000"></div>
+<div class="bud"><label for="shf">Shariah</label><select id="shf"><option value="1">Compliant stocks only</option><option value="0">All stocks</option></select></div>
+<div class="bud"><label for="pcs">Cash reserve %</label><input id="pcs" type="number" inputmode="decimal" min="0" max="90" step="any"><label for="pst">Max % one stock</label><input id="pst" type="number" inputmode="decimal" min="1" max="100" step="any"></div>
+<div class="bud"><label for="psc">Max % one sector</label><input id="psc" type="number" inputmode="decimal" min="1" max="100" step="any"><label for="pfe">Fees % each way</label><input id="pfe" type="number" inputmode="decimal" min="0" max="5" step="any"></div>
 <div class="bud"><label for="tn">Show how many</label><input id="tn" type="number" inputmode="numeric" min="1" max="100" value="10"></div>
 <div class="bud" id="srcrow"><label>Data source (web only)</label><button class="g" id="cfg">Set proxy</button></div>
 <div class="bud" style="justify-content:flex-end;border-bottom:0"><button id="fd">Done</button></div></div>
 <div id="chips" class="chips" hidden></div>
 <div class="tabs" role="tablist"><button class="on" data-t="value" role="tab">Value list</button><button data-t="all" role="tab">Buy signals</button><button data-t="mine" role="tab">My stocks</button></div>
 <div id="list"></div>
-<p class="note">How to use: 1) <b>Value list</b>: what to buy. Profitable, cheap stocks by P/E, at most 3 per sector. Hold about 3 months with a fixed stop-loss 10% below your buying price. 2) <b>Buy signals</b>: stocks breaking out today, for 10–20 day trades with a 2 × ATR stop. A stock on both lists is the strongest case. 3) <b>My stocks</b>: tap ☆ to add a stock, then “I bought this” to track your stop-loss and review date. Put no more than about 10% of your money in one stock and 30% in one sector. Tap ? at the top for what each word means. Tap a stock for the full check, and News to read results and announcements before buying. Screening aid only, not investment advice. Past results do not guarantee future results.</p>
+<p class="note">How to use: 1) <b>Value list</b>: what to buy. Profitable, cheap stocks by P/E with a return on equity of at least 10% (Shariah-compliant only, unless you switch it off in Filters), at most 3 per sector. Hold about 3 months with a fixed stop-loss 10% below your buying price. 2) <b>Buy signals</b>: stocks breaking out today, for 10–20 day trades with a 2 × ATR stop. A stock on both lists is the strongest case. 3) <b>My stocks</b>: tap ☆ to add a stock, then “I bought this” to track your stop-loss and review date. Put no more than about 10% of your money in one stock and 30% in one sector. Tap ? at the top for what each word means. Tap a stock for the full check, and News to read results and announcements before buying. Screening aid only, not investment advice. Past results do not guarantee future results.</p>
 <div id="sheet"></div>
 <template id="helpT">
 <details open><summary>How to use the app</summary>
-<div class="gt"><b>Value list</b><p>What to buy. Profitable, cheap stocks by P/E, at most 3 per sector. Hold about 3 months with a fixed stop-loss 10% below your buying price.</p></div>
+<div class="gt"><b>Value list</b><p>What to buy. Profitable, cheap stocks by P/E that also pass the quality check (ROE at least 10%) and, if the switch in Filters is on, are Shariah-compliant. At most 3 per sector. Hold about 3 months with a fixed stop-loss 10% below your buying price.</p></div>
 <div class="gt"><b>Buy signals</b><p>Stocks that started a strong upward move today, for trades of about 10–20 trading days with a 2 × ATR stop. A stock on both lists is the strongest case.</p></div>
 <div class="gt"><b>My stocks</b><p>Tap ☆ on a stock to add it, then “I bought this” to save your buying price and date. The app then shows your stop-loss, profit or loss, and when to review or sell.</p></div>
 </details>
@@ -112,6 +115,12 @@ td.r{text-align:right;white-space:nowrap}
 <div class="gt"><b>Cheapness rank</b><p>The stock's position when all profitable, liquid stocks are sorted from cheapest P/E to most expensive. #1 is the cheapest.</p></div>
 <div class="gt"><b>Cheapest 20% / 40%</b><p>Line up all the stocks by P/E. The cheapest 20% is the first fifth of that line. Cheap stocks with a Buy signal are marked 💰.</p></div>
 <div class="gt"><b>Average trading value (liquidity)</b><p>How many rupees' worth of the stock trade each day on average. The Value list needs at least PKR 5 million a day. Below that a stock is “too thin”: hard to buy or sell without moving the price.</p></div>
+<div class="gt"><b>ROE (Return on Equity) / quality check</b><p>The company's yearly profit as a % of the shareholders' money in the business. ROE 20% means it earns PKR 20 a year for every PKR 100 of owners' money. The Value list needs at least 10%: in our test this removed weak companies and improved results. Taken from the latest yearly accounts. Over 50% is flagged, because it can come from a one-off profit.</p></div>
+<div class="gt"><b>Shariah-compliant / Non-compliant / Unverified</b><p>Whether a company passes Islamic screening (main business, interest-based debt and income). Compliant: passes. Non-compliant: fails. Unverified: the app has no status for it, so it is not counted as compliant. The status has a date because it can change. Switch it on or off in Filters.</p></div>
+<div class="gt"><b>Dividend yield</b><p>Cash dividends paid in the last 12 months as a % of today's price. 6% means PKR 6 a year for every PKR 100 of shares. It shows past payouts only, not a promise, so it is information and not one of the checks.</p></div>
+<div class="gt"><b>Checklist (PASS / FAIL / NOT RATED)</b><p>The Value check shows each test separately instead of one score number. NOT RATED means the data is missing, and missing data never counts as a pass.</p></div>
+<div class="gt"><b>Governance check (you tick it)</b><p>The part the app cannot check: read the latest results and look for an auditor's warning, heavy debt, a one-off profit or large deals with related companies. Tick the box once you have done it.</p></div>
+<div class="gt"><b>Data date / stale warning</b><p>The date the ROE, dividend and Shariah data were collected. After 4 months the app warns you, because new yearly accounts may have changed them.</p></div>
 <div class="gt"><b>Max 3 per sector</b><p>The Value list allows at most 3 stocks from one sector, so your money does not all end up in one type of business.</p></div>
 <div class="gt"><b>Diversification (spreading your money)</b><p>Not putting everything in one stock or sector. If one goes bad, the others can hold you up. Keep about 10% of your money per stock and at most about 30% per sector.</p></div>
 <div class="gt"><b>Value trap / one-off profit</b><p>A stock that looks cheap for a bad reason. For example, profit was boosted once by selling land, so the P/E looks tiny but the profit will not repeat. That is why the app warns when P/E is under 2. Read the latest results in News before buying.</p></div>
@@ -132,6 +141,12 @@ td.r{text-align:right;white-space:nowrap}
 <div class="gt"><b>ATR (Average True Range)</b><p>How much the price normally moves in a day, on average over 14 days. ATR PKR 4 means the stock typically swings about PKR 4 a day.</p></div>
 <div class="gt"><b>2 × ATR</b><p>Twice the normal daily move. The Buy-signal stop sits this far below the price so normal daily wobbles do not trigger it.</p></div>
 <div class="gt"><b>Position size / 1% risk</b><p>How many shares to buy so that if the stop is hit you lose only about 1% of your total money. Example: PKR 100,000 total and a 10% stop: buy about PKR 10,000 of the stock and risk about PKR 1,000. Enter “My total amount” in Filters to see the share count.</p></div>
+<div class="gt"><b>Cash reserve</b><p>Part of your money you keep as cash and do not invest (10% by default), for emergencies or a good chance later. Set it in Filters.</p></div>
+<div class="gt"><b>Max % per stock / per sector</b><p>Limits on how much of your money goes into one stock (10% by default) or one sector (30%). My stocks warns you if you go over.</p></div>
+<div class="gt"><b>Fees</b><p>Brokerage commission and taxes paid each time you buy or sell (about 0.5% each way by default; ask your broker). The share count and loss shown include them.</p></div>
+<div class="gt"><b>8 or more stocks</b><p>Owning fewer than about 8 stocks means one bad company can hurt your whole savings. My stocks warns you below 8.</p></div>
+<div class="gt"><b>Averaging down</b><p>Buying more of a stock because its price fell, to lower your average cost. It feels cheap, but it puts more money into a stock that is going wrong. Don't do it: follow the stop-loss.</p></div>
+<div class="gt"><b>Buying in parts (staged buying)</b><p>Instead of buying all your shares at once, buy them in 2–3 parts over a few days, so one bad day's price does not decide everything.</p></div>
 <div class="gt"><b>Review date</b><p>When to check a stock you own again: after 3 months for a Value list stock, after 20 trading days for a Buy-signal trade.</p></div>
 <div class="gt"><b>HOLD / REVIEW / STOP HIT</b><p>Status in My stocks. HOLD: keep it. REVIEW: time to decide whether to keep it or switch to another stock. STOP HIT: sell.</p></div>
 </details>
@@ -169,17 +184,21 @@ const budget=()=>BUD>0?BUD:0,saveBud=v=>{BUD=v>0?v:0;try{v>0?localStorage.setIte
 const IN_APP=location.host==='app.psx.local';
 let AR=[],TAB='value',CLOSE=false,WL=new Set();try{WL=new Set(JSON.parse(localStorage.getItem('psxWatch')||'[]'))}catch(e){}
 let hist={},rows=[],demo=null,nextAt=0,busy=false,SYM='',allSyms=[],LERR='',again=false,LV=null,DEC='',TOP=10,AMT=0,FETCHED=null;
+// v2.9 portfolio settings (saved on this phone): cash reserve %, max % in one stock, max % in one sector, fee % per buy or sell.
+let PORT={cash:10,stock:10,sector:30,fee:.5},SHON=true,GOV={};
+try{AMT=parseFloat(localStorage.getItem('psxAmt'))||0;Object.assign(PORT,JSON.parse(localStorage.getItem('psxPort')||'{}'));SHON=localStorage.getItem('psxSh')!=='0';GOV=JSON.parse(localStorage.getItem('psxGov')||'{}')}catch(e){}
+const savePort=()=>{try{localStorage.setItem('psxPort',JSON.stringify(PORT));localStorage.setItem('psxSh',SHON?'1':'0');AMT>0?localStorage.setItem('psxAmt',AMT):localStorage.removeItem('psxAmt');localStorage.setItem('psxGov',JSON.stringify(GOV))}catch(e){}};
 
 // ---------- Back-test (FinHisaab daily prices, 75 stocks, Dec 2023 to Nov 2026; details in BACKTEST.md) ----------
 // Average price change 10 trading days after each signal, and how often the price was higher. Costs not included.
 const BT={period:'Dec 2023 to Nov 2026',
- value:{x3:'+5.1%',d3:'+5.1%',c3:'+5.1%',a3:'+16.7%',u3:'+11.6%',x1:'+1.1%',raw:'+6.5%',cheap40:'62%',other:'53%'},base:{a:'+1.7%',w:'51%'},
+ value:{x3:'+6.5%',d3:'+6.5%',c3:'+6.5%',a3:'+18.1%',u3:'+11.6%',x1:'+1.1%',raw:'+6.5%',cheap40:'62%',other:'53%',old:'+5.1%',sh:'+7.5%',shd:'+5.3%',shc:'+13.2%'},base:{a:'+1.7%',w:'51%'},
  rules:{n:677,a:'+3.7%',w:'57%',x:'+2.2%',chk:'+3.1%'},old:{n:171,a:'0.0%',w:'50%'},sell:{n:81,a:'+1.9%',w:'47%'},hist:{n:2237,a:'+1.1%',w:'50%'}};
 function btBox(k){const row=(l,x)=>`<tr><td>${l}</td><td class="r">${x.a} · up ${x.w}</td></tr>`,b=row('Any stock on any day',BT.base);
  const t={rules:`<b>Tested on past prices.</b> From ${BT.period}, across 75 stocks, stocks given this Buy signal moved ${BT.rules.a} on average in the next 10 trading days, against ${BT.base.a} for the average stock. That is ${BT.rules.x} better than the average stock on the same days. On the last year, which was kept aside to check the rule, it was ${BT.rules.chk} better.<table>${row('After a Buy signal ('+BT.rules.n+' times)',BT.rules)}${row('Original 3-Factor Buy rule ('+BT.old.n+' times)',BT.old)}${row('After a Sell signal ('+BT.sell.n+' times)',BT.sell)}${b}</table><small>⚠ Only 57% of signals went up: losses are common, so use the stop-loss below and never put everything in one stock. The Sell signal gave mixed results and is not reliable. Trading costs (about 0.5%) are not included.</small>`,
   hist:`<b>⚠ For information only.</b> Tested on past prices, BUY ON DIP moved ${BT.hist.a} in the next 10 trading days, below the ${BT.base.a} of the average stock. Stocks near their 1-year high, which History marks down, actually did better. So History is no longer part of the Buy signal.<table>${row('After BUY ON DIP ('+BT.hist.n+' times)',BT.hist)}${b}</table>`,
   all:`<b>Tested on past prices.</b> The Buy signal (price above its 200-day average, within 2% of its 1-year high, on an up day with at least 1.5x normal volume, and MACD above its signal line) moved ${BT.rules.a} on average 10 trading days later, against ${BT.base.a} for the average stock (${BT.period}, 75 stocks). <small>⚠ Only 57% went up, so losses are common: use the suggested stop-loss and spread your money. Signals on stocks in the cheapest 40% by P/E went up ${BT.value.cheap40} of the time, against ${BT.value.other} for the rest, so those are listed first and marked 💰. Expert ratings could not be tested.</small>`,
-  value:`<b>Tested on past prices.</b> Every month from ${BT.period}, the cheapest 20% of liquid, profitable stocks by P/E (at most 3 per sector) gained ${BT.value.a3} over the next 3 months, against ${BT.value.u3} for the average stock: ${BT.value.x3} better. It was ${BT.value.d3} better in the first two years and ${BT.value.c3} in the last year, which was kept aside to check it (about ${BT.value.x1} a month). Momentum, low volatility and trend filters were tested too and did not hold up in the last year.<small>⚠ Much of the gain came from the very cheapest stocks, and some cheap stocks are cheap for a reason (a one-off profit, debt, a falling business). Read the latest results before buying. Cash dividends were not counted, so the real gain was likely a little higher. Stop-loss: sell if the price closes 10% below what you paid. In the test this kept most of the gain and cut big losses by about 70%.</small>`,
+  value:`<b>Tested on past prices.</b> Every month from ${BT.period}, the cheapest 20% by P/E of liquid, profitable stocks with a return on equity (ROE) of at least 10%, at most 3 per sector, gained ${BT.value.a3} over the next 3 months, against ${BT.value.u3} for the average stock: ${BT.value.x3} better. It was ${BT.value.d3} better in the first two years and ${BT.value.c3} in the last year, which was kept aside to check it. Without the ROE check it was ${BT.value.old} better. Shariah-compliant stocks only: ${BT.value.sh} better (${BT.value.shd} and ${BT.value.shc}), with fewer stocks, so results swing more. Momentum, low volatility and technical scores (the spec's 25% technical weight) were tested too and did not hold up in the last year.<small>⚠ The test worked out ROE from weekly P/E and P/B; the app uses ROE from each company's latest yearly accounts. Shariah status could only be tested as it is today. Much of the gain came from the very cheapest stocks, and some cheap stocks are cheap for a reason (a one-off profit, debt, a falling business). Read the latest results before buying. Cash dividends were not counted, so the real gain was likely a little higher. Stop-loss: sell if the price closes 10% below what you paid. In the test this kept most of the gain and cut big losses by about 70%.</small>`,
   short:`Tested on past prices (${BT.period}), the Buy signal beat the average stock by about ${BT.rules.x} over 10 days, but only 57% of signals went up. Use the suggested stop-loss. The Sell signal is not reliable.`}[k];
  return `<div class="bt">${t}</div>`}
 
@@ -239,12 +258,12 @@ const bnum=r=>r.now.B.filter(Boolean).length;
 // The three columns a stock must pass to appear under "All agree": Rules BUY, History BUY ON DIP, Experts BUY.
 const agree=r=>[r.dec==='BUY'],acount=r=>agree(r).filter(Boolean).length;
 function build(){const G=budget(),by=(a,b)=>b.score-a.score,inG=r=>!G||r.p<=G;CLOSE=false;
- if(!SYM&&AR.length>1){const x=valueRank(AR);VAL=x.V;VALN=x.N}
+ if(!SYM&&AR.length>1){const x=valueRank(AR);VAL=x.V;VALN=x.N;VALQ=x.Q}
  holdTrack();
  const vb=(a,b)=>(vOf(b).cheap40?1:0)-(vOf(a).cheap40?1:0)||by(a,b);
  if(SYM)rows=AR.filter(r=>r.s===SYM);
  else if(TAB==='value')rows=AR.filter(r=>vOf(r).on&&inG(r)).sort((a,b)=>vOf(a).pe-vOf(b).pe);
- else if(TAB==='all')rows=AR.filter(r=>inG(r)&&r.now.buy).sort(vb);
+ else if(TAB==='all')rows=AR.filter(r=>inG(r)&&r.now.buy&&shOK(r)).sort(vb);
  else{const al=r=>{const z=holdStatus(r);return z?(z.k==='SELL'?3:z.k==='WATCH'?2:1):0};rows=AR.filter(r=>WL.has(r.s)).sort((a,b)=>al(b)-al(a)||a.s.localeCompare(b.s))}
  render()}
 function star(i){const s=rows[i].s;if(WL.has(s)){if(HOLD[s]&&!confirm(`You saved a purchase of ${s}. Remove it from My stocks?`))return;WL.delete(s);delete HOLD[s]}else WL.add(s);saveHold();build()}
@@ -288,34 +307,52 @@ function planHtml(r){const w=`<div class="sec"><h2>In plain words</h2><p style="
 
 // ---------- Value list (stock selection; back-tested, see BACKTEST.md v2.5) ----------
 // Profitable (P/E above 0), trades at least PKR 5 million a day, cheapest 20% by P/E, at most 3 per sector.
-CFG.value={liq:5e6,frac:.2,perSector:3,low:2,stop:.10};
+CFG.value={liq:5e6,frac:.2,perSector:3,low:2,stop:.10,q:10,hiRoe:50,stale:120};
 // Value-list stop-loss: fixed 10% below the buying price, not moved (back-test: a trailing stop sold most of these too early).
 const vStop=r=>r.p*(1-CFG.value.stop);
-let VAL={},VALN=0;
+let VAL={},VALN=0,VALQ=0;
 function peOf(r){const q=r.q;if(q&&q.pe!=null&&!isNaN(q.pe))return{pe:q.pe>0?q.pe:null,loss:q.pe<=0,src:'PSX'};
  const e=SEED_EPS[r.s];if(e==null)return{pe:null,loss:false,src:null};return e>0?{pe:r.p/e,loss:false,src:'est'}:{pe:null,loss:true,src:'2 Dec'}}
 const avgVol=s=>(QS[s]&&QS[s].v===SEED_DATE&&QS[s].av)||(QSEED[s]&&QSEED[s].av)||0;
-function valueRank(list){const all=list.map(r=>{const p=peOf(r),liq=avgVol(r.s)*r.p,sec=(CO[r.s]||[r.s,'MISC'])[1];return{s:r.s,...p,liq,sec}});
- const el=all.filter(x=>x.pe>0&&x.liq>=CFG.value.liq).sort((a,b)=>a.pe-b.pe),n=Math.max(1,Math.round(el.length*CFG.value.frac)),per={};let k=0;
- el.forEach((x,i)=>{x.rank=i+1;x.cheap40=i<el.length*.4;if(k<n&&(per[x.sec]||0)<CFG.value.perSector){x.on=true;x.pos=++k;per[x.sec]=(per[x.sec]||0)+1;x.secN=per[x.sec]}});
- const V={};all.forEach(x=>V[x.s]=x);return{V,N:el.length}}
-const vOf=r=>VAL[r.s]||{};
+// v2.9: a stock must also pass the quality check (ROE at least 10%) and, when the Shariah switch is on, be Shariah-compliant.
+// Missing data never counts as a pass. The list is the cheapest 20% of the stocks that pass every check.
+function valueRank(list){const all=list.map(r=>{const p=peOf(r),liq=avgVol(r.s)*r.p,sec=(CO[r.s]||[r.s,'MISC'])[1],Q=SEED_ROE[r.s],roe=Q?Q[0]:null,sh=shOf(r.s);
+  return{s:r.s,...p,liq,sec,roe,fy:Q?Q[1]:null,sh,dy:SEED_DY[r.s],qok:roe!=null&&roe>=CFG.value.q,shok:!SHON||sh==='C'}});
+ const el=all.filter(x=>x.pe>0&&x.liq>=CFG.value.liq).sort((a,b)=>a.pe-b.pe);el.forEach((x,i)=>{x.rank=i+1;x.cheap40=i<el.length*.4});
+ const ok=el.filter(x=>x.qok&&x.shok),n=Math.max(1,Math.round(ok.length*CFG.value.frac)),per={};let k=0;
+ ok.forEach((x,i)=>{x.qrank=i+1;if(k<n&&(per[x.sec]||0)<CFG.value.perSector){x.on=true;x.pos=++k;per[x.sec]=(per[x.sec]||0)+1;x.secN=per[x.sec]}});
+ const V={};all.forEach(x=>V[x.s]=x);return{V,N:el.length,Q:ok.length}}
+const fundAge=()=>daysSince(FUND_DATE),fundStale=()=>fundAge()>CFG.value.stale;
+const warnV=v=>`${v.pe!=null&&v.pe<CFG.value.low?' · ⚠ P/E under 2: check for a one-off profit':''}${v.roe!=null&&v.roe>CFG.value.hiRoe?' · ⚠ ROE over 50%: check for a one-off profit':''}`;
+const vOf=r=>VAL[r.s]||{},shOK=r=>!SHON||shOf(r.s)==='C';
 function valHint(r){const v=vOf(r);if(v.pe==null)return v.loss?'Loss-making: no P/E, not on the Value list':'P/E not available';
- const t=`P/E <b>${f(v.pe,1)}</b>${v.src==='est'?' (est.)':''}`;if(!(v.liq>=CFG.value.liq))return`${t} · trades under PKR 5m a day, too thin for the list`;
- return`${t} · #${v.rank} cheapest of ${VALN}${v.on?` · ${v.sec} ${v.secN} of 3 · stop-loss <b>PKR ${f(vStop(r))}</b>`:v.cheap40?' · cheapest 40%':''}${r.dec==='BUY'?' · <b>Buy signal today ✓</b>':''}${v.pe<CFG.value.low?' · ⚠ P/E under 2: check for a one-off profit':''}`}
-function valueHtml(r){const v=vOf(r),row=(a,b)=>`<tr><td>${a}</td><td class="r">${b}</td></tr>`;
- const st=v.on?'<span class="yes">ON THE LIST</span>':v.pe==null?'<span class="no">NO</span>':v.liq<CFG.value.liq?'<span class="no">TOO THIN</span>':v.cheap40?'Cheapest 40%, not top 20%':'<span class="no">NOT CHEAP</span>';
+ const t=`P/E <b>${f(v.pe,1)}</b>${v.src==='est'?' (est.)':''} · ROE ${v.roe!=null?f(v.roe,0)+'%':'n/a'}${v.dy?` · dividend ${f(v.dy,1)}%`:''}`;if(!(v.liq>=CFG.value.liq))return`${t} · trades under PKR 5m a day, too thin for the list`;
+ const why=!v.qok?(v.roe==null?' · quality not rated (no ROE)':' · ROE under 10%: fails the quality check'):!v.shok?` · Shariah: ${SHT[v.sh]}`:v.cheap40?' · cheapest 40%':'';
+ return`${t} · #${v.rank} cheapest of ${VALN}${v.on?` · ${v.sec} ${v.secN} of 3 · stop-loss <b>PKR ${f(vStop(r))}</b>`:why}${r.dec==='BUY'?' · <b>Buy signal today ✓</b>':''}${warnV(v)}`}
+function valueHtml(r){const v=vOf(r),row=(a,b)=>`<tr><td>${a}</td><td class="r">${b}</td></tr>`,P='<span class="yes">PASS</span>',F='<span class="no">FAIL</span>',NR='<span class="mu">NOT RATED</span>';
+ const st=v.on?'<span class="yes">ON THE LIST</span>':'<span class="no">NOT ON</span>',d8=x=>new Date(x+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+ const cheap=v.on?P:v.qrank?'<span class="no">NOT CHEAP</span>':v.pe>0&&v.liq>=CFG.value.liq&&v.qok&&v.shok?F:'–',stale=fundStale();
  return`<div class="sec"><h2>Value check (what to buy)</h2><table>
- ${row(`P/E ratio${v.src==='PSX'?'<br><small>PSX, trailing 12 months</small>':v.src==='est'?'<br><small>estimated: today\'s price / earnings known at 2 Dec</small>':''}`,v.pe!=null?f(v.pe,2):v.loss?'Loss-making':'–')}
- ${row('Cheapness rank',v.rank?`#${v.rank} of ${VALN} profitable, liquid stocks`:'–')}
- ${row('Average trading value<br><small>needs PKR 5m a day</small>',v.liq?'PKR '+(v.liq/1e6).toFixed(1)+'m':'–')}
+ <tr><th>Checklist</th><th class="r">Result</th></tr>
+ ${row(`1 Profitable: P/E above 0<br><small>${v.src==='PSX'?'P/E from PSX, last 12 months':v.src==='est'?'P/E estimated: today\'s price / earnings known at 2 Dec':'no P/E'}</small>`,`${v.pe!=null?f(v.pe,2)+'<br>':''}${v.pe>0?P:v.loss?'<span class="no">LOSS</span>':NR}`)}
+ ${row('2 Liquid: trades at least PKR 5m a day',`${v.liq?'PKR '+(v.liq/1e6).toFixed(1)+'m<br>':''}${v.liq>=CFG.value.liq?P:v.liq?F:NR}`)}
+ ${row(`3 Quality: return on equity (ROE) at least 10%<br><small>${v.fy?`yearly accounts ${v.fy}`:'no ROE data for this stock'}</small>`,`${v.roe!=null?f(v.roe,1)+'%<br>':''}${v.roe==null?NR:v.qok?P:F}`)}
+ ${row(`4 Shariah status<br><small>as of ${d8(SH_DATE)}${SHON?'':'. Switch is off, so it is not required'}</small>`,`${SHT[v.sh||shOf(r.s)]}<br>${!SHON?'<span class="mu">INFO</span>':v.sh==='C'?P:v.sh==='N'?F:NR}`)}
+ ${row(`5 Cheap: in the cheapest 20% of stocks passing 1–4, max 3 per sector<br><small>${v.rank?`#${v.rank} cheapest of ${VALN} profitable, liquid stocks; #${v.qrank||'–'} of ${VALQ} passing 1–4`:'–'}</small>`,cheap)}
+ <tr><td colspan="2"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" ${GOV[r.s]?'checked':''} onchange="gov('${r.s}',this.checked)" style="margin-top:3px"><span>6 Governance (you check): I read the latest results and found no auditor warning, heavy debt, one-off profit or big related-party deals.${GOV[r.s]?`<br><small>Ticked on ${GOV[r.s]}</small>`:''}</span></label></td></tr>
+ <tr class="fin"><td>Value list</td><td class="r">${st}</td></tr>${v.on?`<tr class="fin"><td>Stop-loss for a 3-month hold<br><small>fixed 10% below today's price. Keep it there, do not move it up or down</small></td><td class="r">PKR ${f(vStop(r))}</td></tr>`:''}
  ${row('Sector',`${v.sec||'–'}${v.on?` (${v.secN} of max 3 on the list)`:''}`)}
- <tr class="fin"><td>Value list</td><td class="r">${st}</td></tr>${v.on?`<tr class="fin"><td>Stop-loss for a 3-month hold<br><small>fixed 10% below today's price. Keep it there, do not move it up or down</small></td><td class="r">PKR ${f(vStop(r))}</td></tr>`:''}</table>
- <p style="margin:0;padding:8px 12px 10px;font-size:12.5px;color:var(--mute)">${v.pe!=null&&v.pe<CFG.value.low?'⚠ A P/E under 2 is unusual and often comes from a one-off profit. Check the latest results before buying. ':''}Cheap stocks can be cheap for a reason. Before buying, read the latest results (in News) for falling profits, big debt or a one-off gain. Hold about 3 months and review monthly.${v.on?' In the back-test a fixed 10% stop cut losses over 15% from 37 to 11 of 345 trades and kept most of the gain (+14.2% against +16.6% with no stop over 3 months). A trailing stop that follows the price up sold 93% of these stocks too early, so it is not used for the Value list.':''}</p></div>`}
+ ${row('Dividend yield, last 12 months<br><small>past cash payouts as % of the price; not a promise, and not part of the checks</small>',v.dy?f(v.dy,1)+'%':'none found')}
+ <tr><td colspan="2"><small>Data dates: ROE, dividends and Shariah ${d8(FUND_DATE)}${v.src==='est'?'; earnings for the P/E estimate 2 Dec 2026':''}.</small></td></tr></table>
+ <p style="margin:0;padding:8px 12px 10px;font-size:12.5px;color:var(--mute)">${stale?`⚠ The ROE, dividend and Shariah data are ${fundAge()} days old. Install the latest app version before relying on them. `:''}${v.pe!=null&&v.pe<CFG.value.low?'⚠ A P/E under 2 is unusual and often comes from a one-off profit. Check the latest results before buying. ':''}${v.roe!=null&&v.roe>CFG.value.hiRoe?'⚠ An ROE over 50% is unusual: it can come from a one-off profit or very little equity. Check the latest results. ':''}Missing data is never counted as a pass. Cheap stocks can be cheap for a reason, so do check 6 yourself (results are in News). Hold about 3 months and review monthly.${v.on?' In the back-test a fixed 10% stop cut losses over 15% from 37 to 11 of 345 trades and kept most of the gain (+14.2% against +16.6% with no stop over 3 months). A trailing stop that follows the price up sold 93% of these stocks too early, so it is not used for the Value list.':''}</p></div>`}
+function gov(s,on){if(on)GOV[s]=ymd(pkt());else delete GOV[s];savePort()}
+// Shares for about 1% risk of the total amount (fees for buying and selling included), capped at the max % per stock.
+function sharesFor(r,sl){if(!AMT||!(sl<r.p))return 0;const fee=PORT.fee/100,risk=r.p-sl+r.p*fee*2;return Math.max(0,Math.min(Math.floor(AMT*.01/risk),Math.floor(AMT*PORT.stock/100/(r.p*(1+fee)))))}
 function sizeHtml(r){const vs=vOf(r).on&&r.dec!=='BUY',sl=vs?vStop(r):stopOf(r);if(!sl)return'';if(!AMT)return`<p style="margin:0;padding:0 12px 10px;font-size:12.5px;color:var(--mute)">Set “My total amount” in Filters to see how many shares to buy for about 1% risk.</p>`;
- const risk=r.p-sl,byRisk=Math.floor(AMT*.01/risk),byCap=Math.floor(AMT*.1/r.p),n=Math.min(byRisk,byCap);
- return`<table><tr class="fin"><td>Shares to buy with PKR ${AMT.toLocaleString()}<br><small>${vs?'using the 10% Value-list stop: ':''}risk about 1% of your money if the stop is hit, and no more than 10% of it in one stock</small></td><td class="r">${n?n.toLocaleString():'0'}</td></tr>
- <tr><td>Cost / loss if the stop is hit</td><td class="r">PKR ${Math.round(n*r.p).toLocaleString()} / ${Math.round(n*risk).toLocaleString()}</td></tr></table>`}
+ const fee=PORT.fee/100,n=sharesFor(r,sl),cost=n*r.p*(1+fee),loss=n*(r.p-sl)+n*r.p*fee*2,inv=AMT*(1-PORT.cash/100);
+ return`<table><tr class="fin"><td>Shares to buy with PKR ${AMT.toLocaleString()}<br><small>${vs?'using the 10% Value-list stop: ':''}risk about 1% of your money if the stop is hit, and no more than ${PORT.stock}% of it in one stock</small></td><td class="r">${n?n.toLocaleString():'0'}</td></tr>
+ <tr><td>Cost / loss if the stop is hit<br><small>with ${PORT.fee}% fees each way</small></td><td class="r">PKR ${Math.round(cost).toLocaleString()} / ${Math.round(loss).toLocaleString()}</td></tr>
+ <tr><td colspan="2"><small>Keep ${PORT.cash}% (PKR ${Math.round(AMT-inv).toLocaleString()}) as cash, so invest at most PKR ${Math.round(inv).toLocaleString()} in total. You can buy in 2–3 parts over a few days. Never buy more of a stock because its price fell (averaging down).</small></td></tr></table>`}
 
 
 // ---------- My stocks: holdings saved on this phone only ----------
@@ -339,9 +376,19 @@ function holdHtml(r,i){const h=HOLD[r.s];
  const z=holdStatus(r),pl=(r.p/h.p-1)*100,dd=daysSince(h.d);
  return`<div class="hold"><div class="hrw"><span>Bought PKR ${f(h.p)} on ${h.d}${h.n?` · ${(+h.n).toLocaleString()} shares`:''} · ${dd} day${dd===1?'':'s'}</span><span class="${pl>=0?'yes':'no'}">${pl>0?'+':''}${f(pl,1)}%${h.n?` (PKR ${Math.round((r.p-h.p)*h.n).toLocaleString()})`:''}</span></div>
  <div class="hrw"><span>${h.plan==='signal'?'Buy-signal trade':'Value-list hold'} · stop-loss <b>PKR ${f(holdStop(h))}</b></span><span class="b k-${z.k==='HOLD'?'BUY':z.k} hs2">${z.t}</span></div>
- <div class="hint">${z.w}</div><div class="hbs"><button class="g hb" onclick="buyForm(${i})">Edit</button><button class="g hb" onclick="sold(${i})">Sold / remove</button></div></div>`}
+ <div class="hint">${z.w}${pl<0&&z.k!=='SELL'?' Do not buy more to “average down”: stick to the stop.':''}${SHON&&shOf(r.s)!=='C'?` ⚠ Shariah: ${SHT[shOf(r.s)]}.`:''}</div><div class="hbs"><button class="g hb" onclick="buyForm(${i})">Edit</button><button class="g hb" onclick="sold(${i})">Sold / remove</button></div></div>`}
+// Portfolio check in My stocks: number of holdings, money per stock and per sector against the limits in Filters.
+function portHtml(){const H=Object.keys(HOLD).map(s=>AR.find(r=>r.s===s)||{s,p:HOLD[s].p});if(!H.length)return'';const w=[],by={};let inv=0;
+ H.forEach(r=>{const h=HOLD[r.s],v=(h.n||0)*r.p,sec=(CO[r.s]||[r.s,'MISC'])[1];inv+=v;by[sec]=(by[sec]||0)+v;
+  if(AMT&&v>AMT*PORT.stock/100*1.05)w.push(`${r.s} is ${f(v/AMT*100,0)}% of your money (limit ${PORT.stock}%).`);
+  if(SHON&&shOf(r.s)!=='C')w.push(`${r.s}: Shariah ${SHT[shOf(r.s)].toLowerCase()} (${SH_DATE}).`)});
+ if(H.length<8)w.push(`You own ${H.length} stock${H.length===1?'':'s'}. With fewer than 8, one bad stock hurts a lot; 8–15 spread the risk.`);
+ if(AMT){Object.entries(by).forEach(([s,v])=>{if(v>AMT*PORT.sector/100*1.05)w.push(`${s} sector is ${f(v/AMT*100,0)}% of your money (limit ${PORT.sector}%).`)});
+  if(inv>AMT*(1-PORT.cash/100))w.push(`Invested PKR ${Math.round(inv).toLocaleString()}: your cash is below the ${PORT.cash}% reserve.`)}
+ const nn=H.some(r=>!HOLD[r.s].n);
+ return`<div class="bt"><b>Portfolio check.</b> ${H.length} stock${H.length===1?'':'s'}, worth about PKR ${Math.round(inv).toLocaleString()} now${AMT?` (${f(inv/AMT*100,0)}% of PKR ${AMT.toLocaleString()})`:''}.${w.length?`<br>⚠ ${w.join('<br>⚠ ')}`:' Within your limits.'}<br><small>${AMT?'':'Set “My total amount” in Filters to check the limits. '}${nn?'Enter the number of shares for each stock to check the limits. ':''}Limits: ${PORT.stock}% per stock, ${PORT.sector}% per sector, ${PORT.cash}% cash. Change them in Filters.</small></div>`}
 function buyForm(i){const r=rows[i],h=HOLD[r.s]||{},v=vOf(r),plan=h.plan||(r.now.buy&&!v.on?'signal':'value');
- const sz=AMT?Math.min(Math.floor(AMT*.01/(r.p*CFG.value.stop)),Math.floor(AMT*.1/r.p)):'';
+ const sz=AMT?sharesFor(r,vStop(r))||'':'';
  $('#sheet').dataset.s='';$('#sheet').innerHTML=`<div class="bar"><b style="font:700 18px Georgia,serif">${r.s} · I bought this</b><button onclick="$('#sheet').style.display='none'">Close</button></div>
  <div class="sec"><h2>Your purchase</h2><table>
  <tr><td><label for="hp">Buying price (PKR)</label></td><td class="r"><input id="hp" type="number" inputmode="decimal" step="any" value="${h.p||f(r.p)}"></td></tr>
@@ -407,6 +454,14 @@ const HC52={"ATRL":1243.81,"POL":769.91,"MEBL":599.61,"PIOC":421.37,"NICL":279.4
 const SEED=[["MARI",718.14,7.2298,66.09,2004876,15.3975],["FFC",575.19,5.0002,62.33,1179333,7.7396],["NRL",469.82,0.9564,41.93,1381969,17.9767],["PSO",358.51,-5.1511,48.5,2263935,6.9425],["OGDC",307.86,0.6818,43.75,2299866,4.2412],["ENGROH",297.02,11.9491,62.48,2949856,8.4749],["HUBC",210.53,0.0997,59.89,3169047,3.6611],["DGKC",201.57,-1.0498,54.71,3314643,4.8402],["MLCF",107.02,9.0261,65.6,12282701,2.8139],["SNGP",90.04,-10.9986,41.67,2834603,1.9981],["SEARL",80.96,-9.1928,58.2,1728346,1.8985],["PRL",79.48,20.5697,40.48,12362275,3.6069],["AICL",79.35,-8.9864,24.86,2259303,3.1796],["THCCL",75.59,5.8258,55.08,3911852,2.552],["BAFL",59.67,3.7607,54.97,2644223,1.0552],["FCCL",59.63,9.52,57.04,9411528,1.6194],["TRG",55.28,-6.7154,58.98,2318443,1.6069],["NPL",52.42,-13.6013,42.88,2510516,1.8729],["MACFL",50.3,-7.326,38.02,2820430,3.2181],["NCPL",49.58,-7.6262,42.19,4341231,1.7215],["SPEL",48.56,3.189,57.8,1753441,2.1403],["TPLT",46.9,72.9785,65.26,1435374,2.1025],["PTC",44.31,-19.4551,39.06,2601253,1.7818],["DSIL",40.87,127.0354,65.85,1516060,2.8417],["ZUMA",36.84,null,63.76,2905938,1.9743],["DNCC",35.09,69.0987,64.46,2673450,3.0403],["ITANZ",34.83,22.0585,47.64,1809015,1.3743],["PAEL",33.93,-17.1091,45.79,8101021,0.7681],["GCIL",32.96,0.4309,47.71,4023557,1.0961],["BOP",30.97,-4.5041,53.84,20906274,0.7255],["PIAHCLA",29.04,13.761,65.38,8855771,1.41],["TREET",28.55,12.1314,68.37,9536468,1.0819],["LOTCHEM",25.21,-4.0018,51.96,2870358,0.7051],["SSGC",24.95,-8.8751,61.72,9543023,0.8171],["TPL",24.92,40.0598,53.2,4043722,1.113],["CWHC",20.25,null,42.92,3657876,1.2908],["TPLL",19.63,-7.3209,66.68,15748882,1.3452],["HASCOL",16.47,-24.004,39.82,4502607,0.5239],["TPLP",13.68,14.4866,61.07,18814162,0.5879],["PIBTL",12.95,-15.8971,37.6,8903818,0.4221],["CNERGY",11.46,6.9988,41.6,36738127,0.437],["UNITY",8.21,-30.3948,48.14,8540317,0.4051],["TELE",7.44,-11.8348,52.36,4131181,0.3459],["MDTL",7.34,14.3089,47.53,12950912,0.4504],["PASL",6.96,101.1096,45,50457615,1.1611],["KEL",5.96,-10.745,43.59,17161591,0.1622],["TISL",5.76,null,57.63,46577941,0.3433],["KOSM",5.53,-3.4449,50.84,11568646,0.2528],["LSEFSL",3.24,28.3575,54.05,27301233,0.3799],["WTL",1.18,-7.6899,52.37,101189952,0.0914],["SAZEW",1421.16,-18.9665,38.29,229830,36.4186],["GHNI",1198.99,15.0063,54.48,133550,35.4269],["ATRL",913.9,-4.0695,28.2,408664,24.707],["POL",662.11,-2.3384,41.09,185187,7.0618],["MEBL",547.6,5.2381,49.21,699076,9.5408],["GAL",528.93,-0.9811,47.42,443610,15.0405],["UBL",424.43,-0.0325,47.5,1382430,8.4118],["LUCK",417.54,-3.35,44.92,1584184,9.9499],["MCB",403.27,2.4939,54.4,329010,5.9757],["GLAXO",331.43,-5.0683,51.59,148396,5.6508],["HBL",302.69,-0.0636,51.55,1607434,5.3181],["MTL",298.57,4.5408,56.4,221986,5.0339],["CHCC",288.88,-3.0405,49.03,200088,7.112],["PIOC",282,5.1878,68.88,191821,6.9096],["NICL",271.94,13.3034,46.55,391161,6.0535],["KSBP",225.79,4.7927,50.49,200173,10.0371],["EFERT",219.58,7.9091,66.03,2352549,4.5735],["PPL",218.65,-1.645,44.88,2672676,4.2823],["HCAR",204.08,-9.9889,48.72,266695,5.6891],["TGL",187.37,2.9426,66.72,251064,5.1115],["NBP",178.16,-7.2912,58.38,3585871,4.4939],["BAHL",166.43,-1.0415,56.94,469492,3.5516],["FCEPL",157.56,34.0392,77.99,728438,4.5636],["FATIMA",147.1,0.0664,54.52,1027700,4.2859],["NML",132.2,-7.5211,54.13,984417,3.5307],["AKBL",117.05,11.6423,56.32,1484221,2.9273],["NETSOL",114.13,-7.0244,36.81,277470,2.211],["SYS",111.75,-14.7735,46.34,1401964,2.9096],["BPL",111.02,123.9354,65.9,448584,9.385],["AIRLINK",110.08,-19.5167,37.72,726476,2.6574],["ILP",101.37,9.0489,52.97,499843,2.8539]];
 // Earnings per share (TTM) at 2 Dec 2026 from FinHisaab, so P/E = price / EPS when PSX does not give one. 0 = loss-making.
 const SEED_EPS={"AICL":16.543,"AIRLINK":15.746,"AKBL":17.415,"ATRL":405.842,"BAFL":11.671,"BAHL":26.937,"BOP":5.698,"BPL":7.992,"CHCC":38.001,"CNERGY":4.492,"DGKC":28.039,"DNCC":0.697,"DSIL":0,"EFERT":18.426,"ENGROH":38.734,"FATIMA":20.513,"FCCL":7.276,"FCEPL":9.209,"FFC":63.325,"GAL":127.489,"GCIL":5.022,"GHNI":162.491,"GLAXO":34.501,"HASCOL":0,"HBL":47.33,"HCAR":39.155,"HUBC":39.175,"ILP":10.435,"KEL":0.15,"KOSM":0,"KSBP":7.81,"LOTCHEM":3.388,"LUCK":60.519,"MACFL":2.2,"MARI":77.657,"MCB":49.125,"MDTL":6.5,"MEBL":52.934,"MLCF":11.342,"MTL":21.128,"NBP":31.885,"NCPL":6.772,"NETSOL":30.162,"NICL":23.106,"NML":44.121,"NPL":7.012,"NRL":208.688,"OGDC":61.085,"PAEL":4.539,"PASL":0.026,"PIAHCLA":0,"PIBTL":1.991,"PIOC":33.132,"POL":128.355,"PPL":37.798,"PRL":45.68,"PSO":66.536,"PTC":1.2,"SAZEW":384.482,"SEARL":1.16,"SNGP":23.613,"SPEL":6.491,"SSGC":2.671,"SYS":8.032,"TELE":0.31,"TGL":23.31,"THCCL":4.8,"TPL":0,"TPLT":0,"TREET":2.02,"TRG":0,"UBL":58.467,"UNITY":1.4,"WTL":0,"ZUMA":11.65};
+// v2.9 quality and Shariah data at 8 Dec 2026 (FinHisaab). ROE = return on equity %, from each company's latest yearly
+// accounts [ROE, year of the accounts]. DY = cash dividends of the last 12 months as % of the price (past payouts, not a promise).
+const FUND_DATE='2026-12-08';
+const SEED_ROE={"MEBL":[32.0,"2025"],"MARI":[29.3,"2026"],"FFC":[32.6,"2025"],"LUCK":[20.7,"2026"],"MCB":[17.4,"2025"],"HBL":[13.7,"2025"],"NBP":[16.0,"2025"],"ENGROH":[9.1,"2025"],"FATIMA":[26.8,"2025"],"EFERT":[49.1,"2025"],"HUBC":[19.8,"2026"],"BAHL":[18.4,"2025"],"BAFL":[13.9,"2025"],"AKBL":[15.0,"2025"],"KEL":[2.2,"2024"],"FCCL":[17.8,"2026"],"ILP":[22.0,"2026"],"MTL":[80.1,"2026"],"FCEPL":[16.1,"2025"],"MLCF":[14.4,"2026"],"GLAXO":[32.4,"2025"],"BOP":[15.3,"2025"],"ATRL":[15.3,"2026"],"DGKC":[10.4,"2026"],"CNERGY":[5.2,"2026"],"CHCC":[19.9,"2026"],"GHNI":[38.6,"2026"],"NML":[7.6,"2026"],"AIRLINK":[32.7,"2026"],"NICL":[22.4,"2026"],"GAL":[36.2,"2026"],"AICL":[11.1,"2025"],"HCAR":[13.2,"2026"],"GCIL":[27.5,"2026"],"NCPL":[10.3,"2026"],"HASCOL":[7.5,"2025"],"DNCC":[2.4,"2026"],"NETSOL":[19.5,"2026"],"KSBP":[5.1,"2025"],"DSIL":[0.8,"2026"],"KOSM":[-187.5,"2026"],"MACFL":[5.7,"2026"],"BPL":[40.2,"2026"],"MDTL":[-243.7,"2026"],"OGDC":[16.9,"2026"],"UBL":[25.7,"2025"],"PPL":[13.2,"2026"],"POL":[38.2,"2026"],"SYS":[25.3,"2025"],"PSO":[5.9,"2026"],"PTC":[-26.7,"2025"],"SAZEW":[70.8,"2026"],"PIOC":[13.7,"2026"],"SNGP":[19.8,"2026"],"PRL":[45.5,"2026"],"SEARL":[1.3,"2026"],"THCCL":[22.1,"2026"],"NRL":[11.6,"2026"],"TGL":[16.2,"2026"],"TRG":[11.0,"2026"],"PAEL":[8.4,"2025"],"PIBTL":[19.7,"2026"],"SSGC":[13.6,"2026"],"NPL":[8.6,"2026"],"SPEL":[16.9,"2026"],"TREET":[8.3,"2026"],"UNITY":[9.1,"2025"],"TPLT":[-52.1,"2026"],"TPL":[-65.8,"2026"],"WTL":[277.2,"2025"],"ZUMA":[96.8,"2026"],"TELE":[3.2,"2026"]};
+const SEED_DY={"MEBL":5.6,"MARI":3.9,"FFC":8.7,"LUCK":1.2,"MCB":9.4,"HBL":8.3,"NBP":19.8,"FATIMA":1.6,"EFERT":6.1,"HUBC":9.4,"BAHL":9.2,"BAFL":10.6,"AKBL":6.9,"FCCL":2.6,"ILP":3.9,"MTL":7.0,"FCEPL":2.3,"GLAXO":5.7,"BOP":10.3,"ATRL":2.0,"DGKC":0.5,"CHCC":1.9,"GHNI":1.0,"NML":1.6,"NICL":1.8,"GAL":2.3,"AICL":6.1,"HCAR":4.6,"NCPL":5.2,"NETSOL":1.3,"KSBP":0.5,"BPL":1.0,"OGDC":6.3,"UBL":9.9,"PPL":5.8,"POL":15.0,"SYS":1.7,"PSO":2.8,"SAZEW":4.3,"SNGP":3.4,"SEARL":1.3,"THCCL":0.7,"TGL":2.6,"NPL":5.0,"SPEL":2.0};
+// Shariah status at 8 Dec 2026 (FinHisaab, KMI screening). Any stock in neither list is shown as Unverified.
+const SH_DATE='2026-12-08',SH_C=new Set('MEBL MARI FFC LUCK ENGROH FATIMA EFERT HUBC KEL FCCL ILP FCEPL GLAXO ATRL DGKC CNERGY CHCC GHNI AIRLINK GAL HCAR GCIL DNCC KSBP ITANZ MACFL BPL CWHC OGDC PPL SYS PSO MTL MLCF SAZEW PIOC SNGP PRL SEARL NML THCCL NRL TGL PAEL PIBTL SSGC NETSOL SPEL TREET UNITY TISL TELE'.split(' ')),SH_N=new Set('AICL AKBL BAFL BAHL BOP DSIL HASCOL HBL KOSM LOTCHEM LSEFSL MCB MDTL NBP NCPL NICL NPL PASL PIAHCLA POL PTC TPL TPLL TPLP TPLT TRG UBL WTL ZUMA'.split(' '));
+const shOf=s=>SH_C.has(s)?'C':SH_N.has(s)?'N':'U',SHT={C:'Compliant',N:'Non-compliant',U:'Unverified'};
 const SEEDM=Object.fromEntries(SEED.map(x=>[x[0],x])),QK='psxState1';
 let QS={},QV=null,QAT='',MODE='snap',MWDEAD=false,FOPEN=false;try{QS=JSON.parse(localStorage.getItem(QK)||'{}')}catch(e){}
 const saveQS=()=>{try{localStorage.setItem(QK,JSON.stringify(QS))}catch(e){}};
@@ -490,17 +545,17 @@ function render(){
  dstat();
  const sk=allSyms.join();if(sk!==SYMK){SYMK=sk;$('#syms').innerHTML=allSyms.slice().sort().map(s=>`<option value="${s}">`).join('')}
  chips();const G=budget(),na=holdAlerts();$('.tabs [data-t=mine]').textContent=`My stocks (${WL.size})${na?` ⚠${na}`:''}`;
- const n3=AR.filter(r=>(!G||r.p<=G)&&r.now.buy).length;$('.tabs [data-t=all]').textContent=`Buy signals (${n3})`;
+ const n3=AR.filter(r=>(!G||r.p<=G)&&r.now.buy&&shOK(r)).length;$('.tabs [data-t=all]').textContent=`Buy signals (${n3})`;
  const nv=AR.filter(r=>vOf(r).on&&(!G||r.p<=G)).length;$('.tabs [data-t=value]').textContent=`Value list (${nv})`;
- const msg=t=>`<p class="note" style="padding-top:16px">${t}</p>`;let h='';
- if(!rows.length&&TAB==='value'&&!SYM)h=`<div class="sh">VALUE LIST · CHEAPEST BY P/E · MAX 3 PER SECTOR</div>${btBox('value')}`+msg(VALN?'No Value-list stock is within your price limit. Raise or remove the price limit in Filters.':'P/E ratios are not available yet. Tap ↻ to refresh.');
+ const msg=t=>`<p class="note" style="padding-top:16px">${t}</p>`;let h='';const VH=`<div class="sh">VALUE LIST · CHEAP, PROFITABLE, ROE ≥ 10%${SHON?' · SHARIAH':''} · MAX 3 PER SECTOR</div>${fundStale()?`<div class="sh" style="color:var(--gold)">⚠ ROE AND SHARIAH DATA ARE ${fundAge()} DAYS OLD: UPDATE THE APP</div>`:''}`;
+ if(!rows.length&&TAB==='value'&&!SYM)h=`${VH}${btBox('value')}`+msg(VALN?'No Value-list stock is within your price limit. Raise or remove the price limit in Filters.':'P/E ratios are not available yet. Tap ↻ to refresh.');
  else if(!rows.length&&TAB==='mine'&&!SYM)h=`<div class="none"><b>No stocks yet.</b><br>Tap ☆ next to any stock to add it here. Then tap “I bought this” and enter your buying price and date. The app then shows your stop-loss and tells you when to sell or review.</div>`;
  else if(!rows.length&&(SYM||TAB!=='all'))h=msg(SYM?(demo!==false?`No data for ${SYM} in the saved copy. The app is not connected to PSX (tap the status line at the top for details), so only saved stocks can be searched.`:(MODE==='quote'&&QV&&QV[SYM]?`${SYM} is PKR ${f(QV[SYM].p)} on PSX (as of ${QV[SYM].at}). It is not one of the 81 stocks the app tracks, so it has no 200-EMA and RSI starting values for the 3-factor check yet.`:`No data for ${SYM} on PSX, or too little price history.`)):TAB==='near'?'No stock has exactly 3 of the 4 Buy checks within your price limit.':'No stocks match your price and decision filters. Remove a filter above, or raise the price limit.');
  else if(SYM)h=rows.map(card).join('');
- else if(TAB==='value'){const nb=rows.filter(r=>r.dec==='BUY').length;h=`<div class="sh">VALUE LIST · CHEAPEST BY P/E · MAX 3 PER SECTOR</div>${btBox('value')}${nb?`<div class="sh">✓ ${nb} OF THESE ALSO HAVE A BUY SIGNAL TODAY</div>`:''}`+rows.map(card).join('')}
- else if(TAB==='all'&&rows.length)h=`<div class="sh">✓ BUY SIGNALS TODAY · 💰 = CHEAP BY P/E, LISTED FIRST</div>${btBox('all')}`+rows.map(card).join('');
- else if(TAB==='all')h=`<div class="none"><b>No stock has a Buy signal today.</b><br><small>In the back-test about 5 signals a week came up across all stocks, so some days this list is empty. It fills in by itself on any refresh. Meanwhile, the Value list is the main place to look.</small></div>${btBox('all')}`;
- else{const nh=rows.filter(r=>HOLD[r.s]).length;h=(nh?`<div class="sh">STOCKS YOU BOUGHT</div>`:'')+rows.map((r,k)=>(k===nh&&k<rows.length?'<div class="sh">WATCHING</div>':'')+card(r,k)).join('')}
+ else if(TAB==='value'){const nb=rows.filter(r=>r.dec==='BUY').length;h=`${VH}${btBox('value')}${nb?`<div class="sh">✓ ${nb} OF THESE ALSO HAVE A BUY SIGNAL TODAY</div>`:''}`+rows.map(card).join('')}
+ else if(TAB==='all'&&rows.length)h=`<div class="sh">✓ BUY SIGNALS TODAY${SHON?' · SHARIAH':''} · 💰 = CHEAP BY P/E, LISTED FIRST</div>${btBox('all')}`+rows.map(card).join('');
+ else if(TAB==='all')h=`<div class="none"><b>No ${SHON?'Shariah-compliant ':''}stock has a Buy signal today.</b><br><small>In the back-test about 5 signals a week came up across all stocks, so some days this list is empty. It fills in by itself on any refresh. Meanwhile, the Value list is the main place to look.</small></div>${btBox('all')}`;
+ else{const nh=rows.filter(r=>HOLD[r.s]).length;h=(nh?`<div class="sh">STOCKS YOU BOUGHT</div>${portHtml()}`:'')+rows.map((r,k)=>(k===nh&&k<rows.length?'<div class="sh">WATCHING</div>':'')+card(r,k)).join('')}
  $('#list').innerHTML=h}
 // Suggested stop-loss: 2x ATR below today's price (back-test: a trailing 2x ATR stop halved the losses over 10%).
 const stopOf=r=>r.ix&&r.ix.atr>0?r.p-2*r.ix.atr:null;
@@ -519,7 +574,7 @@ function card(r,i){const d=hdec(r.h.hp||[]),x=EXP[r.s],on=WL.has(r.s),
  <button class="nm" onclick="show(${i})"><b>${r.s}</b> <span class="px">PKR ${f(r.p)}${amt}</span></button>${ch}</div>
  <div class="c2"><button class="b k-${r.now.buy?'BUY':'WAIT'}" onclick="show(${i})"><small>Buy signal</small>${r.now.buy?'YES':'No'}</button><button class="b k-${vOf(r).on?'BUY':vOf(r).cheap40?'WATCH':'WAIT'}" onclick="show(${i},'Value check')"><small>Value</small>${vOf(r).on?'ON LIST':vOf(r).pe!=null?'P/E '+f(vOf(r).pe,1):vOf(r).loss?'LOSS':'–'}</button><button class="b k-NEWS${newAnn(r)?' hot':''}" onclick="showN(${i})"><small>News</small>${newAnn(r)?newAnn(r)+' new':'View'}</button></div>
  ${TAB==='mine'&&!SYM?holdHtml(r,i):`<div class="hint">${TAB==='value'&&!SYM?valHint(r):TAB==='all'&&!SYM?(()=>{const v=vOf(r);return`${v.cheap40?'💰 ':''}${hint(r)} · ${v.on?'<b>On the Value list</b>':v.cheap40?'Cheapest 40% by P/E':v.pe!=null?`P/E ${f(v.pe,1)}`:'no P/E'}`})():hint(r)}</div>`}</div>`}
-function chips(){const c=[],B=budget();if(B)c.push(['bd',`Price ≤ PKR ${B.toLocaleString()}`]);if(AMT)c.push(['am',`Amount PKR ${AMT.toLocaleString()}`]);if(TOP!==10)c.push(['tn',`Show ${TOP}`]);
+function chips(){const c=[],B=budget();if(B)c.push(['bd',`Price ≤ PKR ${B.toLocaleString()}`]);if(AMT)c.push(['am',`Amount PKR ${AMT.toLocaleString()}`]);if(TOP!==10)c.push(['tn',`Show ${TOP}`]);if(SHON)c.push(['sh','Shariah only']);
  $('#chips').innerHTML=c.map(([k,t])=>`<button class="fchip" data-k="${k}" aria-label="Remove filter ${t}">${t}  ✕</button>`).join('');$('#chips').hidden=!c.length;$('#fb').textContent=c.length?`Filters (${c.length})`:'Filters'}
 const pc=v=>v==null?'–':(v>0?'+':'')+f(v,0)+'%';
 function pf(hp){return`6M ${pc(hp[2])} · 1Y ${pc(hp[3])}<small>3M ${pc(hp[1])} · 1M ${pc(hp[0])}</small>`}
@@ -724,7 +779,8 @@ if(IN_APP)$('#srcrow').hidden=true;
 $('#fb').onclick=()=>{$('#fp').hidden=!$('#fp').hidden};$('#fd').onclick=()=>{$('#fp').hidden=true};
 $('#dsbar').onclick=()=>{const x=$('#dsx');x.hidden=!x.hidden;$('#dsbar').setAttribute('aria-expanded',!x.hidden)};
 $('#chips').onclick=e=>{const b=e.target.closest('.fchip');if(!b)return;const k=b.dataset.k;
- if(k==='bd'){$('#bd').value='';saveBud(0)}else if(k==='am'){$('#am').value='';AMT=0}else if(k==='dc'){$('#dc').value='';DEC=''}else if(k==='tn'){TOP=10;$('#tn').value=10}
+ if(k==='sh'){SHON=false;$('#shf').value='0';savePort();build();return}
+ if(k==='bd'){$('#bd').value='';saveBud(0)}else if(k==='am'){$('#am').value='';AMT=0;savePort()}else if(k==='dc'){$('#dc').value='';DEC=''}else if(k==='tn'){TOP=10;$('#tn').value=10}
  k==='am'?render():go()};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});build();window.scrollTo(0,0)});
 const clean=v=>(v||'').toUpperCase().replace(/[^A-Z0-9.&-]/g,'');
@@ -735,7 +791,10 @@ $('#sc').onclick=()=>{$('#sy').blur();setSym('')};
 const deb=(fn,ms)=>{let t;return e=>{clearTimeout(t);t=setTimeout(()=>fn(e),ms)}};
 $('#tn').addEventListener('input',deb(e=>{const v=parseInt(e.target.value,10);if(v>=1&&Math.min(v,100)!==TOP){TOP=Math.min(v,100);go()}},400));
 $('#tn').addEventListener('change',e=>{const v=parseInt(e.target.value,10);TOP=v>=1?Math.min(v,100):10;e.target.value=TOP;go()});
-$('#am').addEventListener('input',deb(e=>{const v=parseFloat(e.target.value);AMT=v>0?v:0;render()},250));
+$('#am').value=AMT||'';$('#am').addEventListener('input',deb(e=>{const v=parseFloat(e.target.value);AMT=v>0?v:0;savePort();render()},250));
+$('#shf').value=SHON?'1':'0';$('#shf').onchange=e=>{SHON=e.target.value==='1';savePort();build()};
+[['pcs','cash',0,90],['pst','stock',1,100],['psc','sector',1,100],['pfe','fee',0,5]].forEach(([id,k,lo,hi])=>{const el=$('#'+id);el.value=PORT[k];
+ el.addEventListener('change',()=>{const v=parseFloat(el.value);if(v>=lo&&v<=hi)PORT[k]=v;el.value=PORT[k];savePort();render()})});
 $('#rf').onclick=()=>run('manual');
 // Help: plain-English glossary of every term in the app, with a search box.
 $('#hl').onclick=()=>{const sh=$('#sheet');sh.dataset.s='';sh.innerHTML=`<div class="bar"><b style="font:700 18px Georgia,serif">Help · what the words mean</b><button onclick="$('#sheet').style.display='none'">Close</button></div><input id="hq" type="search" placeholder="Find a word, e.g. P/E or stop-loss" aria-label="Find a word">`;
